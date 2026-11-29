@@ -94,3 +94,129 @@ body.modal-open { overflow: hidden; }
 .gh-allergy-note { font-size: 11px; color: #998575; }
 .gh-empty { padding: 25px; text-align: center; color: #999; }
 @media (max-width: 480px) {
+
+/* 상단 검색창 복구 */
+.gh-nav-inner {
+    position: relative;
+    gap: 12px;
+}
+
+.gh-header-search {
+    position: relative;
+    margin-left: auto;
+    width: 220px;
+    min-width: 0;
+}
+
+.gh-header-search-box {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.gh-header-search-icon {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+/* 거대 돋보기 방지 */
+.gh-header-search svg {
+    display: block;
+    width: 18px !important;
+    height: 18px !important;
+    flex-shrink: 0;
+}
+
+.gh-header-search #snack-search {
+    width: 100%;
+    height: 38px;
+    margin: 0;
+    padding: 8px 12px 8px 38px;
+    border-radius: 50px;
+    background: rgba(255,255,255,.75);
+    font-size: 15px;
+}
+
+.gh-search-toggle {
+    display: none;
+}
+
+/* 볼드체 제거 */
+body, body * {
+    font-weight: 400 !important;
+    font-synthesis: none !important;
+    text-shadow: none !important;
+}
+
+/* Liquid Glass 복구 */
+body {
+    background: linear-gradient(135deg, #FFF8EE, #F6E4CE, #FFF8EE);
+    background-attachment: fixed;
+}
+
+.gh-header,
+.gh-card,
+.gh-modal-box {
+    background: rgba(255,255,255,.75);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    border-color: rgba(255,255,255,.9);
+}
+
+.gh-snack-item {
+    background: rgba(255,255,255,.8);
+    border-color: rgba(255,255,255,.95);
+}
+
+.gh-btn-main,
+.gh-btn-signup,
+.gh-btn-submit {
+    background: linear-gradient(180deg, #F3A258, #D97720);
+}
+
+/* 모바일 검색창 */
+@media (max-width: 650px) {
+    .gh-nav-inner {
+        gap: 6px;
+    }
+
+    .gh-header-search {
+        width: auto;
+        position: static;
+    }
+
+    .gh-search-toggle {
+        display: grid;
+        place-items: center;
+        width: 34px;
+        height: 34px;
+        border: 1px solid var(--gh-border);
+        border-radius: 50%;
+        background: var(--gh-card-bg);
+        color: var(--gh-text);
+        cursor: pointer;
+    }
+
+    .gh-header-search-box {
+        display: none;
+        position: absolute;
+        top: calc(100% + 8px);
+        left: 12px;
+        right: 12px;
+        padding: 8px;
+        background: var(--gh-card-bg);
+        border-radius: 16px;
+        box-shadow: 0 4px 16px #0002;
+    }
+
+    .gh-header-search.expanded .gh-header-search-box {
+        display: flex;
+    }
+
+    .gh-header-search-icon {
+        left: 20px;
+    }
+}
