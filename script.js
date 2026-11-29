@@ -1,7 +1,11 @@
 
 /* ========================================
-   Snack Chooser
-   1. Supabase 설정 (기존 유지)
+   SNACK CHOOSER
+======================================== */
+
+
+/* ========================================
+   01. SUPABASE - 기존 설정 유지
 ======================================== */
 
 const SUPABASE_URL = 'https://tpbtjnqexwubctkurpqp.supabase.co';
@@ -14,7 +18,7 @@ const _supabase = (window.supabase)
 
 
 /* ========================================
-   2. 상태 관리
+   02. STATE
 ======================================== */
 
 let currentUser = null;
@@ -24,13 +28,55 @@ let activeSnackName = null;
 let selectedSignupAllergies = [];
 let searchQuery = "";
 let favoriteSaving = false;
+let authLoading = false;
 
 
 /* ========================================
-   3. Microsoft Fluent 3D Emoji
+   03. HELPERS
+======================================== */
+
+function $(id) {
+    return document.getElementById(id);
+}
+
+function getSnacks() {
+
+    return typeof snackNames !== "undefined" &&
+        Array.isArray(snackNames)
+        ? snackNames
+        : [];
+}
+
+function getAllergyTypes() {
+
+    return typeof allergyTypes !== "undefined" &&
+        Array.isArray(allergyTypes)
+        ? allergyTypes
+        : [];
+}
+
+function makeElement(tag, className, text) {
+
+    const element = document.createElement(tag);
+
+    if (className) {
+        element.className = className;
+    }
+
+    if (text !== undefined) {
+        element.textContent = text;
+    }
+
+    return element;
+}
+
+
+/* ========================================
+   04. MICROSOFT FLUENT EMOJI
 ======================================== */
 
 const ALLERGY_ICONS = {
+
     "달걀(난류)": ["Egg", "🥚"],
     "우유": ["Glass of milk", "🥛"],
     "메밀": ["Sheaf of rice", "🌾"],
@@ -50,14 +96,15 @@ const ALLERGY_ICONS = {
     "오징어": ["Squid", "🦑"],
     "조개류(굴,전복,홍합 포함)": ["Oyster", "🦪"],
     "잣": ["Chestnut", "🌰"]
+
 };
 
 
-// Fluent Emoji 이미지 생성
 function getAllergyIcon(name) {
 
     const [folder, fallback] =
-        ALLERGY_ICONS[name] || ["Warning", "⚠️"];
+        ALLERGY_ICONS[name] ||
+        ["Warning", "⚠️"];
 
     const filename = folder
         .toLowerCase()
@@ -68,7 +115,6 @@ function getAllergyIcon(name) {
     img.className = "allergy-icon";
     img.alt = "";
     img.draggable = false;
-    img.loading = "lazy";
 
     img.src =
         "https://cdn.jsdelivr.net/gh/microsoft/fluentui-emoji@main/assets/" +
@@ -77,11 +123,14 @@ function getAllergyIcon(name) {
         filename +
         "_3d.png";
 
-    // 이미지 로딩 실패 시 기본 이모티콘
     img.onerror = () => {
-        const span = document.createElement("span");
-        span.className = "allergy-icon-fallback";
-        span.textContent = fallback;
+
+        const span = makeElement(
+            "span",
+            "allergy-icon-fallback",
+            fallback
+        );
+
         img.replaceWith(span);
     };
 
@@ -89,7 +138,10 @@ function getAllergyIcon(name) {
 }
 
 
-// 알레르기 선택 버튼 생성
+/* ========================================
+   05. ALLERGY CARD
+======================================== */
+
 function createAllergyChip(name, selected, interactive) {
 
     const chip = document.createElement(
@@ -101,22 +153,28 @@ function createAllergyChip(name, selected, interactive) {
         (selected ? " active" : "");
 
     if (interactive) {
+
         chip.type = "button";
-        chip.setAttribute("aria-pressed", String(selected));
+
+        chip.setAttribute(
+            "aria-pressed",
+            String(selected)
+        );
+
         chip.onclick = () => toggleSignupAllergy(name);
     }
 
     chip.appendChild(getAllergyIcon(name));
 
-    const label = document.createElement("span");
-    label.textContent = name;
+    const label = makeElement("span", "", name);
+
     chip.appendChild(label);
 
     if (selected && interactive) {
-        const check = document.createElement("span");
-        check.className = "allergy-check";
-        check.textContent = "✓";
-        chip.appendChild(check);
+
+        chip.appendChild(
+            makeElement("span", "allergy-check", "✓")
+        );
     }
 
     return chip;
@@ -124,7 +182,141 @@ function createAllergyChip(name, selected, interactive) {
 
 
 /* ========================================
-   4. 비밀번호 해시
+   06. MODAL SYSTEM
+======================================== */
+
+function showModal(id) {
+
+    const modal = $(id);
+
+    if (!modal) return;
+
+    modal.style.display = "flex";
+
+    document.body.classList.add("modal-open");
+
+    const box = modal.querySelector(".gh-modal-box");
+
+    if (box) box.scrollTop = 0;
+}
+
+
+function hideModal(id) {
+
+    const modal = $(id);
+
+    if (modal) {
+
+        modal.style.display = "none";
+    }
+
+    const anyOpen = Array.from(
+        document.querySelectorAll(".gh-modal")
+    ).some(element =>
+        element.style.display === "flex"
+    );
+
+    if (!anyOpen) {
+
+        document.body.classList.remove("modal-open");
+    }
+}
+
+
+function openModal(type) {
+
+    $("login-form").style.display =
+        type === "login" ? "block" : "none";
+
+    $("signup-form").style.display =
+        type === "signup" ? "block" : "none";
+
+    $("modal-title").textContent =
+        type === "login" ? "로그인" : "회원가입";
+
+    if (type === "signup") {
+
+        renderSignupAllergies();
+    }
+
+    showModal("auth-modal");
+}
+
+
+function closeModal() {
+
+    hideModal("auth-modal");
+}
+
+
+function closeSnackModal() {
+
+    hideModal("snack-detail-modal");
+}
+
+
+/* ========================================
+   07. SIGNUP ALLERGIES
+======================================== */
+
+function renderSignupAllergies() {
+
+    const container = $("signup-allergy-list");
+
+    if (!container) return;
+
+    container.replaceChildren();
+
+    getAllergyTypes().forEach(name => {
+
+        container.appendChild(
+            createAllergyChip(
+                name,
+                selectedSignupAllergies.includes(name),
+                true
+            )
+        );
+    });
+
+    if ($("allergy-selected-count")) {
+
+        $("allergy-selected-count").textContent =
+            `${selectedSignupAllergies.length}개 선택됨`;
+    }
+}
+
+
+function toggleSignupAllergy(name) {
+
+    const container = $("signup-allergy-list");
+
+    const scrollPosition = container
+        ? container.scrollTop
+        : 0;
+
+    if (selectedSignupAllergies.includes(name)) {
+
+        selectedSignupAllergies =
+            selectedSignupAllergies.filter(
+                allergy => allergy !== name
+            );
+
+    } else {
+
+        selectedSignupAllergies.push(name);
+    }
+
+    renderSignupAllergies();
+
+    if (container) {
+
+        container.scrollTop = scrollPosition;
+    }
+}
+
+
+/* ========================================
+   08. PASSWORD HASH
 ======================================== */
 
 async function hashPassword(pw) {
@@ -145,110 +337,52 @@ async function hashPassword(pw) {
 
 
 /* ========================================
-   5. 로그인 / 회원가입 모달
+   09. AUTH LOADING
 ======================================== */
 
-function openModal(type) {
+function setAuthLoading(value) {
 
-    document.getElementById("auth-modal")
-        .style.display = "flex";
+    authLoading = value;
 
-    document.getElementById("login-form")
-        .style.display =
-        type === "login" ? "block" : "none";
+    document.querySelectorAll(
+        "#auth-modal .gh-btn-submit"
+    ).forEach(button => {
 
-    document.getElementById("signup-form")
-        .style.display =
-        type === "signup" ? "block" : "none";
-
-    document.getElementById("modal-title")
-        .textContent =
-        type === "login" ? "로그인" : "회원가입";
-
-    if (type === "signup") {
-        renderSignupAllergies();
-    }
-}
-
-
-function closeModal() {
-
-    document.getElementById("auth-modal")
-        .style.display = "none";
-}
-
-
-/* ========================================
-   6. 알레르기 선택
-======================================== */
-
-function renderSignupAllergies() {
-
-    const container =
-        document.getElementById("signup-allergy-list");
-
-    if (!container) return;
-
-    container.replaceChildren();
-
-    allergyTypes.forEach(name => {
-
-        const selected =
-            selectedSignupAllergies.includes(name);
-
-        container.appendChild(
-            createAllergyChip(name, selected, true)
-        );
+        button.disabled = value;
 
     });
 }
 
 
-function toggleSignupAllergy(name) {
-
-    if (selectedSignupAllergies.includes(name)) {
-
-        selectedSignupAllergies =
-            selectedSignupAllergies.filter(
-                a => a !== name
-            );
-
-    } else {
-
-        selectedSignupAllergies.push(name);
-    }
-
-    renderSignupAllergies();
-}
-
-
 /* ========================================
-   7. 회원가입
+   10. SIGNUP
+   기존 Supabase 쿼리 유지
 ======================================== */
 
 async function handleSignup() {
 
-    const name = document
-        .getElementById("signup-name")
-        .value.trim();
+    if (authLoading) return;
 
-    const pw = document
-        .getElementById("signup-pw")
-        .value.trim();
+    const name = $("signup-name").value.trim();
+
+    const pw = $("signup-pw").value.trim();
 
     if (!name || !pw) {
-        return alert("입력 정보를 확인하세요.");
+
+        return alert("이름과 비밀번호를 입력하세요.");
     }
 
     if (!_supabase) {
+
         return alert("서버 연결을 확인하세요.");
     }
+
+    setAuthLoading(true);
 
     try {
 
         const hashed = await hashPassword(pw);
 
-        // 기존 Supabase 구조 유지
         const { error } = await _supabase
             .from('users')
             .insert([{
@@ -260,15 +394,17 @@ async function handleSignup() {
             }]);
 
         if (error) {
+
             return alert("가입 실패: " + error.message);
         }
 
-        alert("가입 성공! 이제 로그인해주세요.");
+        alert("가입 성공! 로그인해주세요.");
 
         selectedSignupAllergies = [];
 
-        document.getElementById("signup-pw").value = "";
-        document.getElementById("login-name").value = name;
+        $("signup-pw").value = "";
+
+        $("login-name").value = name;
 
         openModal("login");
 
@@ -277,31 +413,38 @@ async function handleSignup() {
         console.error(error);
 
         alert("회원가입 중 오류가 발생했습니다.");
+
+    } finally {
+
+        setAuthLoading(false);
     }
 }
 
 
 /* ========================================
-   8. 로그인
+   11. LOGIN
+   기존 Supabase 쿼리 유지
 ======================================== */
 
 async function handleLogin() {
 
-    const name = document
-        .getElementById("login-name")
-        .value.trim();
+    if (authLoading) return;
 
-    const pw = document
-        .getElementById("login-pw")
-        .value.trim();
+    const name = $("login-name").value.trim();
+
+    const pw = $("login-pw").value.trim();
 
     if (!name || !pw) {
-        return alert("입력 정보를 확인하세요.");
+
+        return alert("이름과 비밀번호를 입력하세요.");
     }
 
     if (!_supabase) {
+
         return alert("서버 연결을 확인하세요.");
     }
+
+    setAuthLoading(true);
 
     try {
 
@@ -312,10 +455,15 @@ async function handleLogin() {
             .maybeSingle();
 
         if (error) {
+
             return alert("로그인 연결 오류");
         }
 
-        if (!user || user.pw !== await hashPassword(pw)) {
+        if (
+            !user ||
+            user.pw !== await hashPassword(pw)
+        ) {
+
             return alert("정보가 일치하지 않습니다.");
         }
 
@@ -323,7 +471,7 @@ async function handleLogin() {
 
         localStorage.setItem("snackUser", name);
 
-        document.getElementById("login-pw").value = "";
+        $("login-pw").value = "";
 
         closeModal();
 
@@ -336,43 +484,41 @@ async function handleLogin() {
         console.error(error);
 
         alert("로그인 중 오류가 발생했습니다.");
+
+    } finally {
+
+        setAuthLoading(false);
     }
 }
 
 
 /* ========================================
-   9. 사용자 UI
+   12. USER UI
 ======================================== */
 
 function updateUI() {
 
     if (currentUser) {
 
-        document.getElementById("auth-menu")
-            .style.display = "none";
+        $("auth-menu").style.display = "none";
 
-        document.getElementById("user-menu")
-            .style.display = "flex";
+        $("user-menu").style.display = "flex";
 
-        document.getElementById("header-user-name")
-            .textContent = `${currentUser.name}님`;
+        $("header-user-name").textContent =
+            `${currentUser.name}님`;
 
-        document.getElementById("user-section")
-            .style.display = "block";
+        $("user-section").style.display = "block";
 
-        document.getElementById("welcome-msg")
-            .textContent =
+        $("welcome-msg").textContent =
             `${currentUser.name}님, 오늘 뭐 먹을까요?`;
 
-        const container =
-            document.getElementById("allergy-list");
+        const container = $("allergy-list");
 
         container.replaceChildren();
 
-        const allergies =
-            Array.isArray(currentUser.allergies)
-                ? currentUser.allergies
-                : [];
+        const allergies = Array.isArray(currentUser.allergies)
+            ? currentUser.allergies
+            : [];
 
         if (!allergies.length) {
 
@@ -386,9 +532,16 @@ function updateUI() {
                 container.appendChild(
                     createAllergyChip(name, true, false)
                 );
-
             });
         }
+
+    } else {
+
+        $("auth-menu").style.display = "flex";
+
+        $("user-menu").style.display = "none";
+
+        $("user-section").style.display = "none";
     }
 
     renderSnacks();
@@ -396,43 +549,54 @@ function updateUI() {
 
 
 /* ========================================
-   10. 간식 검색창 자동 생성
-   HTML 수정 필요 없음
+   13. SEARCH
 ======================================== */
 
 function initSearch() {
 
-    if (document.getElementById("snack-search")) return;
+    if ($("snack-search")) return;
 
-    const list =
-        document.getElementById("snack-list");
+    const list = $("snack-list");
 
-    const wrap = document.createElement("div");
+    if (!list) return;
 
-    wrap.className = "gh-search-wrap";
+    const wrap = makeElement(
+        "div",
+        "gh-search-wrap"
+    );
 
     const input = document.createElement("input");
 
     input.type = "search";
+
     input.id = "snack-search";
+
     input.className = "gh-input";
-    input.placeholder = "🔍 간식 이름 검색";
-    input.setAttribute("aria-label", "간식 이름 검색");
 
-    input.addEventListener("input", e => {
+    input.placeholder = "간식 이름 검색";
 
-        searchQuery =
-            e.target.value.trim().toLowerCase();
+    input.setAttribute(
+        "aria-label",
+        "간식 이름 검색"
+    );
+
+    input.addEventListener("input", event => {
+
+        searchQuery = event.target.value
+            .trim()
+            .toLowerCase();
 
         resetResult();
 
         renderSnacks();
     });
 
-    const count = document.createElement("div");
+    const count = makeElement(
+        "div",
+        "gh-snack-count"
+    );
 
     count.id = "snack-count";
-    count.className = "gh-snack-count";
 
     wrap.append(input, count);
 
@@ -441,14 +605,10 @@ function initSearch() {
 
 
 /* ========================================
-   11. 간식 필터
+   14. FILTER
 ======================================== */
 
 function getFilteredSnacks() {
-
-    if (typeof snackNames === "undefined") {
-        return [];
-    }
 
     const allergies =
         currentUser &&
@@ -462,50 +622,59 @@ function getFilteredSnacks() {
             ? currentUser.favorites
             : [];
 
-    return snackNames.filter(snack => {
+    return getSnacks().filter(snack => {
 
-        // 알레르기 설정이 있는 경우
+        // 잘못된 데이터 제외
+        if (!snack || typeof snack.name !== "string") {
+
+            return false;
+        }
+
+        // 알레르기 필터
         if (allergies.length) {
 
-            // 미확인 성분의 간식은 제외
             if (
                 !Array.isArray(snack.allergies) ||
                 !snack.allergies.length
             ) {
+
                 return false;
             }
 
-            // 등록된 알레르기 성분과 비교
             if (
-                allergies.some(a =>
-                    snack.allergies.includes(a)
+                allergies.some(allergy =>
+                    snack.allergies.includes(allergy)
                 )
             ) {
+
                 return false;
             }
         }
 
-        // 카테고리 필터
+        // 카테고리
         if (
             currentCategory !== "all" &&
             snack.cat !== currentCategory
         ) {
+
             return false;
         }
 
-        // 즐겨찾기 필터
+        // 즐겨찾기
         if (
             showFavOnly &&
             !favorites.includes(snack.name)
         ) {
+
             return false;
         }
 
-        // 검색 필터
+        // 검색
         if (
             searchQuery &&
             !snack.name.toLowerCase().includes(searchQuery)
         ) {
+
             return false;
         }
 
@@ -515,13 +684,12 @@ function getFilteredSnacks() {
 
 
 /* ========================================
-   12. 간식 목록 렌더링
+   15. SNACK LIST
 ======================================== */
 
 function renderSnacks() {
 
-    const list =
-        document.getElementById("snack-list");
+    const list = $("snack-list");
 
     if (!list) return;
 
@@ -529,84 +697,95 @@ function renderSnacks() {
 
     if (typeof snackNames === "undefined") {
 
-        list.textContent =
-            "snackname.js 파일을 불러오지 못했습니다.";
-
-        console.error("snackNames is not defined");
+        list.appendChild(
+            makeElement(
+                "li",
+                "gh-empty",
+                "snackname.js 파일을 불러오지 못했습니다."
+            )
+        );
 
         return;
     }
 
     const filtered = getFilteredSnacks();
 
-    const count =
-        document.getElementById("snack-count");
+    if ($("snack-count")) {
 
-    if (count) {
-        count.textContent =
+        $("snack-count").textContent =
             `${filtered.length.toLocaleString()}개 / ` +
-            `전체 ${snackNames.length.toLocaleString()}개`;
+            `전체 ${getSnacks().length.toLocaleString()}개`;
     }
 
     if (!filtered.length) {
 
-        const empty = document.createElement("li");
-
-        empty.className = "gh-empty";
-
-        empty.textContent =
-            "조건에 맞는 간식이 없습니다.";
-
-        list.appendChild(empty);
+        list.appendChild(
+            makeElement(
+                "li",
+                "gh-empty",
+                "조건에 맞는 간식이 없습니다."
+            )
+        );
 
         return;
     }
 
     const fragment = document.createDocumentFragment();
 
+    const favorites = new Set(
+        currentUser &&
+        Array.isArray(currentUser.favorites)
+            ? currentUser.favorites
+            : []
+    );
+
     filtered.forEach(snack => {
 
-        const isFav =
-            currentUser &&
-            Array.isArray(currentUser.favorites) &&
-            currentUser.favorites.includes(snack.name);
+        const isFav = favorites.has(snack.name);
 
-        const li = document.createElement("li");
+        const li = makeElement(
+            "li",
+            "gh-snack-item"
+        );
 
-        li.className = "gh-snack-item";
+        const info = makeElement(
+            "div",
+            "gh-snack-info"
+        );
 
-        const info = document.createElement("div");
-        info.className = "gh-snack-info";
-
-        const name = document.createElement("button");
+        const name = makeElement(
+            "button",
+            "gh-snack-name",
+            snack.name
+        );
 
         name.type = "button";
-        name.className = "gh-snack-name";
-        name.textContent = snack.name;
 
-        name.onclick =
-            () => openSnackModal(snack.name);
+        name.onclick = () => {
+
+            openSnackModal(snack.name);
+        };
 
         info.appendChild(name);
 
         if (snack.kind === "idea") {
 
-            const tag = document.createElement("small");
-
-            tag.className = "gh-snack-tag";
-            tag.textContent = "일반 간식";
-
-            info.appendChild(tag);
+            info.appendChild(
+                makeElement(
+                    "small",
+                    "gh-snack-tag",
+                    "일반 간식"
+                )
+            );
         }
 
-        const favorite = document.createElement("button");
+        const favorite = makeElement(
+            "button",
+            "gh-fav-star" + (isFav ? " on" : ""),
+            isFav ? "⭐" : "☆"
+        );
 
         favorite.type = "button";
-
-        favorite.className =
-            "gh-fav-star" + (isFav ? " on" : "");
-
-        favorite.textContent = isFav ? "⭐" : "☆";
 
         favorite.setAttribute(
             "aria-label",
@@ -615,16 +794,17 @@ function renderSnacks() {
 
         favorite.setAttribute(
             "aria-pressed",
-            String(Boolean(isFav))
+            String(isFav)
         );
 
-        favorite.onclick =
-            () => addFavorite(snack.name);
+        favorite.onclick = () => {
+
+            addFavorite(snack.name);
+        };
 
         li.append(info, favorite);
 
         fragment.appendChild(li);
-
     });
 
     list.appendChild(fragment);
@@ -632,13 +812,16 @@ function renderSnacks() {
 
 
 /* ========================================
-   13. 랜덤 간식 추천
+   16. RANDOM PICK
 ======================================== */
 
 function resetResult() {
 
-    document.getElementById("result")
-        .textContent = "어떤 간식을 먹을까요?";
+    if ($("result")) {
+
+        $("result").textContent =
+            "어떤 간식을 먹을까요?";
+    }
 }
 
 
@@ -647,58 +830,65 @@ function pickRandom() {
     const items = getFilteredSnacks();
 
     if (!items.length) {
+
         return alert("추천할 수 있는 간식이 없습니다.");
     }
 
     const picked =
         items[Math.floor(Math.random() * items.length)];
 
-    const result =
-        document.getElementById("result");
+    const result = $("result");
 
     result.replaceChildren();
 
-    const title = document.createElement("div");
+    const label = makeElement(
+        "div",
+        "gh-result-label",
+        "🍪 오늘의 추천!"
+    );
 
-    title.className = "gh-result-label";
-    title.textContent = "🍪 오늘의 추천!";
-
-    const name = document.createElement("button");
+    const name = makeElement(
+        "button",
+        "gh-result-name",
+        picked.name
+    );
 
     name.type = "button";
-    name.className = "gh-result-name";
-    name.textContent = picked.name;
 
-    name.onclick =
-        () => openSnackModal(picked.name);
+    name.onclick = () => {
 
-    const note = document.createElement("small");
+        openSnackModal(picked.name);
+    };
 
-    note.className = "gh-result-note";
+    const note = makeElement(
+        "small",
+        "gh-result-note",
+        "알레르기 안전을 보장하지 않습니다. 제품 표시를 확인하세요."
+    );
 
-    note.textContent =
-        "추천은 알레르기 안전을 보장하지 않습니다. 제품 표시를 확인하세요.";
-
-    result.append(title, name, note);
+    result.append(label, name, note);
 }
 
 
 /* ========================================
-   14. 즐겨찾기
+   17. FAVORITES
 ======================================== */
 
 function toggleFavorites() {
 
     if (!currentUser) {
-        return alert("로그인 후 이용 가능합니다.");
+
+        openModal("login");
+
+        return;
     }
 
     showFavOnly = !showFavOnly;
 
-    document.getElementById("fav-toggle-btn")
-        .textContent = showFavOnly
-        ? "👀 전체 간식 보기"
-        : "⭐ 즐겨찾기 목록만 보기";
+    $("fav-toggle-btn").textContent =
+        showFavOnly
+            ? "전체 간식 보기"
+            : "⭐ 즐겨찾기";
 
     resetResult();
 
@@ -709,20 +899,23 @@ function toggleFavorites() {
 async function addFavorite(name) {
 
     if (!currentUser) {
-        return alert("로그인이 필요한 기능입니다.");
+
+        openModal("login");
+
+        return;
     }
 
-    if (!_supabase) {
-        return alert("서버 연결을 확인하세요.");
-    }
+    if (!_supabase || favoriteSaving) {
 
-    if (favoriteSaving) return;
+        return;
+    }
 
     favoriteSaving = true;
 
-    const previous = Array.isArray(currentUser.favorites)
-        ? [...currentUser.favorites]
-        : [];
+    const previous =
+        Array.isArray(currentUser.favorites)
+            ? [...currentUser.favorites]
+            : [];
 
     currentUser.favorites = previous.includes(name)
         ? previous.filter(item => item !== name)
@@ -745,9 +938,9 @@ async function addFavorite(name) {
 
         currentUser.favorites = previous;
 
-        alert("즐겨찾기 업데이트 실패");
-
         console.error(error);
+
+        alert("즐겨찾기 저장 실패");
 
     } finally {
 
@@ -759,21 +952,23 @@ async function addFavorite(name) {
 
 
 /* ========================================
-   15. 카테고리 변경
+   18. CATEGORY
 ======================================== */
 
-function setCategory(cat, e) {
+function setCategory(cat, event) {
 
     currentCategory = cat;
 
     document.querySelectorAll(".gh-tab-btn")
-        .forEach(button =>
-            button.classList.remove("active")
-        );
+        .forEach(button => {
 
-    if (e && e.currentTarget) {
+            button.classList.remove("active");
 
-        e.currentTarget.classList.add("active");
+        });
+
+    if (event && event.currentTarget) {
+
+        event.currentTarget.classList.add("active");
     }
 
     resetResult();
@@ -783,26 +978,22 @@ function setCategory(cat, e) {
 
 
 /* ========================================
-   16. 간식 상세 모달
+   19. SNACK DETAILS
 ======================================== */
 
 function openSnackModal(name) {
 
-    activeSnackName = name;
-
-    const snack =
-        snackNames.find(item => item.name === name);
+    const snack = getSnacks().find(
+        item => item.name === name
+    );
 
     if (!snack) return;
 
-    document.getElementById("detail-snack-name")
-        .textContent = name;
+    activeSnackName = name;
 
-    const info =
-        document.getElementById("detail-snack-allergies") ||
-        document.getElementById("snack-detail-allergies");
+    $("detail-snack-name").textContent = name;
 
-    if (!info) return;
+    const info = $("detail-snack-allergies");
 
     info.replaceChildren();
 
@@ -811,123 +1002,139 @@ function openSnackModal(name) {
         snack.allergies.length
     ) {
 
-        const title = document.createElement("p");
+        info.appendChild(
+            makeElement(
+                "p",
+                "",
+                "등록된 알레르기 성분"
+            )
+        );
 
-        title.textContent = "등록된 알레르기 성분";
+        const chips = makeElement(
+            "div",
+            "gh-chips"
+        );
 
-        const chips = document.createElement("div");
-
-        chips.className = "gh-chips";
-
-        snack.allergies.forEach(a => {
+        snack.allergies.forEach(allergy => {
 
             chips.appendChild(
-                createAllergyChip(a, true, false)
+                createAllergyChip(allergy, true, false)
             );
-
         });
 
-        info.append(title, chips);
+        info.appendChild(chips);
 
     } else {
 
-        const unknown = document.createElement("p");
-
-        unknown.textContent =
-            "⚠️ 알레르기 정보 미확인";
-
-        info.appendChild(unknown);
+        info.appendChild(
+            makeElement(
+                "p",
+                "",
+                "⚠️ 알레르기 정보 미확인"
+            )
+        );
     }
 
     if (snack.kind === "idea") {
 
-        const description = document.createElement("p");
-
-        description.textContent =
-            "특정 브랜드 제품이 아닌 일반 간식 종류입니다.";
-
-        info.appendChild(description);
+        info.appendChild(
+            makeElement(
+                "p",
+                "",
+                "특정 브랜드 제품이 아닌 일반 간식입니다."
+            )
+        );
     }
 
-    const warning = document.createElement("p");
+    info.appendChild(
+        makeElement(
+            "p",
+            "gh-allergy-note",
+            "알레르기 정보는 검증되지 않은 참고 자료입니다. 제품 포장의 원재료 및 교차 혼입 표시를 확인하세요."
+        )
+    );
 
-    warning.className = "gh-allergy-note";
-
-    warning.textContent =
-        "성분 정보는 검증되지 않은 참고 자료입니다. " +
-        "실제 제품 포장과 교차 혼입 표시를 반드시 확인하세요.";
-
-    info.appendChild(warning);
-
-    document.getElementById("snack-detail-modal")
-        .style.display = "flex";
-}
-
-
-function closeSnackModal() {
-
-    document.getElementById("snack-detail-modal")
-        .style.display = "none";
+    showModal("snack-detail-modal");
 }
 
 
 /* ========================================
-   17. 로그아웃
+   20. LOGOUT
 ======================================== */
 
 function logout() {
 
     localStorage.removeItem("snackUser");
 
-    location.reload();
+    currentUser = null;
+
+    showFavOnly = false;
+
+    $("fav-toggle-btn").textContent =
+        "⭐ 즐겨찾기";
+
+    closeModal();
+
+    closeSnackModal();
+
+    resetResult();
+
+    updateUI();
 }
 
 
 /* ========================================
-   18. 모달 편의 기능
+   21. MODAL EVENTS
 ======================================== */
 
 function initModalEvents() {
 
-    document.addEventListener("keydown", e => {
-
-        if (e.key === "Escape") {
-
-            closeModal();
-            closeSnackModal();
-        }
-
-    });
-
     ["auth-modal", "snack-detail-modal"]
         .forEach(id => {
 
-            const modal =
-                document.getElementById(id);
+            const modal = $(id);
 
             if (!modal) return;
 
-            modal.addEventListener("click", e => {
+            modal.addEventListener("click", event => {
 
-                if (e.target === modal) {
+                if (event.target === modal) {
 
-                    modal.style.display = "none";
+                    hideModal(id);
                 }
-
             });
         });
 
-    document.getElementById("login-pw")
-        .addEventListener("keydown", e => {
+    document.addEventListener("keydown", event => {
 
-            if (e.key === "Enter") handleLogin();
+        if (event.key === "Escape") {
 
-        });
+            closeSnackModal();
+
+            closeModal();
+        }
+    });
+
+    $("login-pw").addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+
+            handleLogin();
+        }
+    });
+
+    $("signup-pw").addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+
+            handleSignup();
+        }
+    });
 }
 
 
 /* ========================================
-   19. 초기 실행
+   22. INIT
 ======================================== */
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -936,32 +1143,27 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     initModalEvents();
 
-    // Supabase 접속 전에도 목록 표시
     renderSnacks();
 
     try {
 
-        const saved =
-            localStorage.getItem("snackUser");
+        const saved = localStorage.getItem("snackUser");
 
         if (saved && _supabase) {
 
-            // 기존 로그인 복구 구조 유지
-            const { data } = await _supabase
+            const { data, error } = await _supabase
                 .from('users')
                 .select('*')
                 .eq('name', saved)
                 .maybeSingle();
 
-            if (data) {
+            if (data && !error) {
 
                 currentUser = data;
 
-                resetResult();
-
                 updateUI();
 
-            } else {
+            } else if (!error) {
 
                 localStorage.removeItem("snackUser");
             }
@@ -969,15 +1171,15 @@ document.addEventListener("DOMContentLoaded", async () => {
 
     } catch (error) {
 
-        console.error("사용자 정보 복구 실패", error);
-    }
-
-    if (typeof snackNames !== "undefined") {
-
-        console.log(
-            "🍪 Snack Chooser Ready:",
-            snackNames.length,
-            "개 간식"
+        console.error(
+            "사용자 정보 복구 실패",
+            error
         );
     }
+
+    console.log(
+        "🍪 Snack Chooser Ready:",
+        getSnacks().length,
+        "개 간식"
+    );
 });
