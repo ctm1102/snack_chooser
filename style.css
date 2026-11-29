@@ -1169,3 +1169,115 @@ body.dark .allergy-chip:not(.active) {
 
     color: var(--gh-text);
 }
+
+/* ======================================
+   긱블말랑이체 가독성 최적화
+====================================== */
+
+/* 인위적인 볼드체 완전 제거 */
+body,
+body * {
+    font-weight: 400 !important;
+    font-synthesis: none;
+    text-shadow: none !important;
+}
+
+html {
+    font-size: 16px;
+}
+
+body {
+    letter-spacing: 0.3px;
+    line-height: 1.65;
+    -webkit-font-smoothing: auto;
+}
+
+/* 로고 */
+.gh-logo {
+    font-size: 1.4rem;
+    letter-spacing: 0.2px;
+}
+
+/* 간식 이름 */
+.gh-snack-name {
+    font-size: 17px;
+    letter-spacing: 0.3px;
+    line-height: 1.6;
+    color: var(--gh-text);
+}
+
+/* 카테고리 */
+.gh-tab-btn {
+    font-size: 15px;
+    letter-spacing: 0.2px;
+}
+
+/* 메인 버튼 */
+.gh-btn-main {
+    font-size: 19px;
+}
+
+.gh-btn-outline {
+    font-size: 16px;
+}
+
+.gh-btn-submit {
+    font-size: 16px;
+}
+
+/* 추천 결과 */
+.gh-result-name {
+    font-size: 26px;
+    letter-spacing: 0.5px;
+}
+
+/* 팝업 제목 */
+.gh-modal-brand h2,
+.gh-modal-head h2 {
+    font-size: 22px;
+}
+
+/* 알레르기 선택 */
+.gh-chip,
+.allergy-chip {
+    font-size: 14px;
+    letter-spacing: 0.1px;
+}
+
+/* 검색창 및 입력창 */
+.gh-input,
+.gh-header-search #snack-search {
+    font-size: 16px;
+}
+
+/* 보조 설명 */
+.gh-snack-tag,
+.gh-snack-count,
+.gh-allergy-note,
+.gh-result-note {
+    font-size: 13px;
+    opacity: 1;
+}
+
+/* 모바일 */
+@media (max-width: 650px) {
+    .gh-logo {
+        font-size: 18px;
+    }
+
+    .gh-snack-name {
+        font-size: 16px;
+    }
+
+    .gh-tab-btn {
+        font-size: 14px;
+    }
+
+    .gh-result-name {
+        font-size: 23px;
+    }
+
+    .gh-btn-main {
+        font-size: 17px;
+    }
+}
