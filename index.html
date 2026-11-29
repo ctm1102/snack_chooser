@@ -2,219 +2,410 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title>Snack Chooser</title>
+    <meta name="theme-color" content="#FFF8EE">
 
-  <!-- 파비콘 및 모바일 홈 화면 아이콘 -->
-  <link rel="icon" type="image/png" href="IMG_8701.png">
-  <link rel="apple-touch-icon" href="IMG_8701.png">
+    <title>Snack Chooser</title>
 
-  <!-- CSS -->
-  <link rel="stylesheet" href="style.css">
+    <link rel="icon" type="image/png" href="IMG_8701.png">
+    <link rel="apple-touch-icon" href="IMG_8701.png">
 
-  <!-- Supabase v2 -->
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Supabase v2 -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 
 <body>
 
-  <!-- 상단 헤더 -->
-  <header class="gh-header">
-    <div class="gh-nav-inner">
+    <!-- HEADER -->
+    <header class="gh-header">
+        <div class="gh-nav-inner">
 
-      <div class="gh-logo" onclick="location.reload()">
-        <img src="IMG_8701.png" alt="Snack Chooser 로고">
-        <span>Snack Chooser</span>
-      </div>
+            <div class="gh-logo" onclick="location.reload()">
+                <img src="IMG_8701.png" alt="Snack Chooser">
+                <span>Snack Chooser</span>
+            </div>
 
-      <!-- 로그아웃 상태 -->
-      <div id="auth-menu" class="gh-auth-zone">
-        <span class="gh-nav-link" onclick="openModal('login')">
-          로그인
-        </span>
+            <div id="auth-menu" class="gh-auth-zone">
 
-        <button class="gh-btn-signup" onclick="openModal('signup')">
-          회원가입
-        </button>
-      </div>
+                <button class="gh-nav-link"
+                        onclick="openModal('login')">
+                    로그인
+                </button>
 
-      <!-- 로그인 상태 -->
-      <div id="user-menu" class="gh-auth-zone" style="display:none;">
-        <span id="header-user-name" class="gh-user-name"></span>
+                <button class="gh-btn-signup"
+                        onclick="openModal('signup')">
+                    회원가입
+                </button>
 
-        <span class="gh-nav-link logout" onclick="logout()">
-          로그아웃
-        </span>
-      </div>
+            </div>
 
-    </div>
-  </header>
+            <div id="user-menu"
+                 class="gh-auth-zone"
+                 style="display:none;">
 
-  <!-- 메인 화면 -->
-  <main class="gh-main-container">
+                <span id="header-user-name"
+                      class="gh-user-name"></span>
 
-    <!-- 사용자 설정 -->
-    <section id="user-section" class="gh-card" style="display:none;">
-      <h3 class="gh-card-title">My Preferences</h3>
+                <button class="gh-nav-link"
+                        onclick="logout()">
+                    로그아웃
+                </button>
 
-      <p id="welcome-msg" class="gh-welcome-txt"></p>
+            </div>
 
-      <div class="gh-allergy-group">
-        <label class="gh-label">🚫 나의 알레르기 설정</label>
-        <div id="allergy-list" class="gh-chips"></div>
-      </div>
-    </section>
+        </div>
+    </header>
 
-    <!-- 메인 버튼 -->
-    <section class="gh-hero-section">
 
-      <button class="gh-btn-main" onclick="pickRandom()">
-        🎲 오늘의 간식 랜덤 뽑기
-      </button>
+    <!-- MAIN -->
+    <main class="gh-main-container">
 
-      <button id="fav-toggle-btn"
-              class="gh-btn-outline"
-              onclick="toggleFavorites()">
-        ⭐ 즐겨찾기 목록만 보기
-      </button>
+        <!-- 사용자 설정 -->
+        <section id="user-section"
+                 class="gh-card"
+                 style="display:none;">
 
-    </section>
+            <h3 class="gh-card-title">
+                My Preferences
+            </h3>
 
-    <!-- 추천 결과 -->
-    <div id="result"
-         class="gh-result-card"
-         role="status"
-         aria-live="polite">
-      어떤 간식을 먹을까요?
-    </div>
+            <p id="welcome-msg"
+               class="gh-welcome-txt"></p>
 
-    <!-- 카테고리 -->
-    <nav class="gh-tabs">
-      <div class="gh-tab-list">
+            <div class="gh-allergy-group">
 
-        <button class="gh-tab-btn active"
-                onclick="setCategory('all', event)">전체</button>
+                <label class="gh-label">
+                    나의 알레르기 설정
+                </label>
 
-        <button class="gh-tab-btn"
-                onclick="setCategory('snack', event)">과자</button>
+                <div id="allergy-list"
+                     class="gh-chips"></div>
 
-        <button class="gh-tab-btn"
-                onclick="setCategory('icecream', event)">아이스크림</button>
+            </div>
 
-        <button class="gh-tab-btn"
-                onclick="setCategory('tradition', event)">전통</button>
+        </section>
 
-        <button class="gh-tab-btn"
-                onclick="setCategory('candy', event)">사탕&amp;젤리</button>
 
-        <button class="gh-tab-btn"
-                onclick="setCategory('drink', event)">음료</button>
+        <!-- 메인 소개 -->
+        <section class="gh-intro">
 
-      </div>
-    </nav>
+            <img src="IMG_8701.png"
+                 class="gh-hero-cookie"
+                 alt="">
 
-    <p class="gh-allergy-note">
-      알레르기 정보는 참고용이며 누락될 수 있습니다.
-      제품 포장과 제조사 정보를 반드시 확인하세요.
-    </p>
+            <h1>오늘은 뭐 먹을까?</h1>
 
-    <!-- 간식 목록 -->
-    <ul id="snack-list" class="gh-snack-list"></ul>
+            <p>
+                먹고 싶은 간식을 찾아보세요!
+            </p>
 
-  </main>
+        </section>
 
-  <!-- 로그인 및 회원가입 모달 -->
-  <div id="auth-modal" class="gh-modal">
-    <div class="gh-modal-box">
 
-      <div class="gh-modal-head">
-        <h2 id="modal-title">로그인</h2>
+        <!-- 메인 버튼 -->
+        <section class="gh-hero-section">
 
-        <button class="gh-modal-close"
-                onclick="closeModal()"
-                aria-label="닫기">&times;</button>
-      </div>
+            <button class="gh-btn-main"
+                    onclick="pickRandom()">
 
-      <!-- 로그인 -->
-      <div id="login-form">
+                🎲 오늘의 간식 랜덤 뽑기
 
-        <input type="text"
-               id="login-name"
-               class="gh-input"
-               placeholder="이름"
-               autocomplete="username">
+            </button>
 
-        <input type="password"
-               id="login-pw"
-               class="gh-input"
-               placeholder="비밀번호"
-               autocomplete="current-password">
+            <button id="fav-toggle-btn"
+                    class="gh-btn-outline"
+                    onclick="toggleFavorites()">
 
-        <button class="gh-btn-submit" onclick="handleLogin()">
-          로그인
-        </button>
+                ⭐ 즐겨찾기
 
-      </div>
+            </button>
 
-      <!-- 회원가입 -->
-      <div id="signup-form" style="display:none;">
+        </section>
 
-        <input type="text"
-               id="signup-name"
-               class="gh-input"
-               placeholder="이름"
-               autocomplete="username">
 
-        <input type="password"
-               id="signup-pw"
-               class="gh-input"
-               placeholder="비밀번호"
-               autocomplete="new-password">
+        <!-- 추천 결과 -->
+        <div id="result"
+             class="gh-result-card"
+             role="status"
+             aria-live="polite">
 
-        <p style="font-size:0.85rem; margin:8px 0 4px;">
-          🚫 알레르기 선택
-        </p>
+            어떤 간식을 먹을까요?
 
-        <div id="signup-allergy-list"
-             class="gh-chips"
-             style="max-height:150px; overflow-y:auto; margin:15px 0;">
         </div>
 
-        <button class="gh-btn-submit" onclick="handleSignup()">
-          가입 완료
-        </button>
 
-      </div>
+        <!-- 간식 목록 -->
+        <section class="gh-list-section">
+
+            <div class="gh-section-heading">
+
+                <h2>간식 둘러보기</h2>
+
+            </div>
+
+            <!-- 카테고리 -->
+            <nav class="gh-tabs">
+
+                <div class="gh-tab-list">
+
+                    <button class="gh-tab-btn active"
+                            onclick="setCategory('all', event)">
+                        전체
+                    </button>
+
+                    <button class="gh-tab-btn"
+                            onclick="setCategory('snack', event)">
+                        🍪 과자
+                    </button>
+
+                    <button class="gh-tab-btn"
+                            onclick="setCategory('icecream', event)">
+                        🍦 아이스크림
+                    </button>
+
+                    <button class="gh-tab-btn"
+                            onclick="setCategory('tradition', event)">
+                        🍡 전통
+                    </button>
+
+                    <button class="gh-tab-btn"
+                            onclick="setCategory('candy', event)">
+                        🍬 사탕&amp;젤리
+                    </button>
+
+                    <button class="gh-tab-btn"
+                            onclick="setCategory('drink', event)">
+                        🥤 음료
+                    </button>
+
+                </div>
+
+            </nav>
+
+            <p class="gh-allergy-note">
+                알레르기 정보는 참고용입니다.
+                실제 제품의 원재료 및 교차 혼입 표시를
+                반드시 확인하세요.
+            </p>
+
+            <ul id="snack-list"
+                class="gh-snack-list"></ul>
+
+        </section>
+
+        <footer class="gh-footer">
+            Snack Chooser
+            <span>Made by ctm1102</span>
+        </footer>
+
+    </main>
+
+
+    <!-- LOGIN / SIGNUP MODAL -->
+    <div id="auth-modal"
+         class="gh-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="modal-title">
+
+        <div class="gh-modal-box">
+
+            <!-- 닫기 버튼 -->
+            <button type="button"
+                    class="gh-modal-close"
+                    onclick="closeModal()"
+                    aria-label="닫기">
+
+                <svg viewBox="0 0 24 24"
+                     width="22"
+                     height="22"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2.5"
+                     stroke-linecap="round">
+
+                    <path d="M6 6L18 18M18 6L6 18"/>
+
+                </svg>
+
+            </button>
+
+            <div class="gh-modal-brand">
+
+                <img src="IMG_8701.png" alt="">
+
+                <h2 id="modal-title">
+                    로그인
+                </h2>
+
+            </div>
+
+
+            <!-- 로그인 -->
+            <div id="login-form">
+
+                <label class="gh-field-label">
+                    이름
+                </label>
+
+                <input type="text"
+                       id="login-name"
+                       class="gh-input"
+                       placeholder="이름을 입력하세요"
+                       autocomplete="username">
+
+                <label class="gh-field-label">
+                    비밀번호
+                </label>
+
+                <input type="password"
+                       id="login-pw"
+                       class="gh-input"
+                       placeholder="비밀번호를 입력하세요"
+                       autocomplete="current-password">
+
+                <button class="gh-btn-submit"
+                        onclick="handleLogin()">
+
+                    로그인
+
+                </button>
+
+                <div class="gh-auth-switch">
+
+                    아직 회원이 아닌가요?
+
+                    <button onclick="openModal('signup')">
+                        회원가입
+                    </button>
+
+                </div>
+
+            </div>
+
+
+            <!-- 회원가입 -->
+            <div id="signup-form"
+                 style="display:none;">
+
+                <label class="gh-field-label">
+                    이름
+                </label>
+
+                <input type="text"
+                       id="signup-name"
+                       class="gh-input"
+                       placeholder="사용할 이름"
+                       autocomplete="username">
+
+                <label class="gh-field-label">
+                    비밀번호
+                </label>
+
+                <input type="password"
+                       id="signup-pw"
+                       class="gh-input"
+                       placeholder="사용할 비밀번호"
+                       autocomplete="new-password">
+
+
+                <div class="gh-allergy-heading">
+
+                    <h3>알레르기 선택</h3>
+
+                    <p>
+                        피해야 하는 성분을 선택하세요.
+                    </p>
+
+                </div>
+
+                <div id="signup-allergy-list"
+                     class="gh-allergy-grid"></div>
+
+                <div id="allergy-selected-count"
+                     class="gh-selected-count">
+
+                    0개 선택됨
+
+                </div>
+
+                <button class="gh-btn-submit"
+                        onclick="handleSignup()">
+
+                    가입 완료
+
+                </button>
+
+                <div class="gh-auth-switch">
+
+                    이미 회원인가요?
+
+                    <button onclick="openModal('login')">
+                        로그인
+                    </button>
+
+                </div>
+
+            </div>
+
+        </div>
 
     </div>
-  </div>
 
-  <!-- 간식 상세 정보 모달 -->
-  <div id="snack-detail-modal" class="gh-modal">
-    <div class="gh-modal-box">
 
-      <div class="gh-modal-head">
-        <h2 id="detail-snack-name">간식 이름</h2>
+    <!-- SNACK DETAIL MODAL -->
+    <div id="snack-detail-modal"
+         class="gh-modal"
+         role="dialog"
+         aria-modal="true"
+         aria-labelledby="detail-snack-name">
 
-        <button class="gh-modal-close"
-                onclick="closeSnackModal()"
-                aria-label="닫기">&times;</button>
-      </div>
+        <div class="gh-modal-box">
 
-      <div id="detail-snack-allergies"
-           class="snack-detail-info">
-      </div>
+            <button type="button"
+                    class="gh-modal-close"
+                    onclick="closeSnackModal()"
+                    aria-label="닫기">
+
+                <svg viewBox="0 0 24 24"
+                     width="22"
+                     height="22"
+                     fill="none"
+                     stroke="currentColor"
+                     stroke-width="2.5"
+                     stroke-linecap="round">
+
+                    <path d="M6 6L18 18M18 6L6 18"/>
+
+                </svg>
+
+            </button>
+
+            <div class="gh-modal-brand">
+
+                <img src="IMG_8701.png" alt="">
+
+                <h2 id="detail-snack-name">
+                    간식 이름
+                </h2>
+
+            </div>
+
+            <div id="detail-snack-allergies"
+                 class="snack-detail-info"></div>
+
+        </div>
 
     </div>
-  </div>
 
-  <!-- 간식 데이터 -->
-  <script src="snackname.js"></script>
 
-  <!-- 메인 JavaScript -->
-  <script src="script.js"></script>
+    <!-- 데이터 및 기능 -->
+    <script src="snackname.js"></script>
+    <script src="script.js"></script>
 
 </body>
 </html>
