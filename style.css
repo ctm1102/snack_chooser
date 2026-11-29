@@ -1,9 +1,3 @@
-
-/* ========================================
-   SNACK CHOOSER UI
-======================================== */
-
-/* 긱블말랑이체 - 유지 */
 @font-face {
     font-family: 'GeekbleMalrangiche';
     src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2302_01@1.0/GeekbleMalang2WOFF2.woff2') format('woff2');
@@ -11,1724 +5,477 @@
     font-style: normal;
     font-display: swap;
 }
-
-
-/* ========================================
-   THEME
-======================================== */
-
 :root {
-    --gh-bg: #FFF8EE;
-    --gh-card-bg: #FFFFFF;
-    --gh-text: #5A3E2B;
-    --gh-primary: #E67E22;
-    --gh-primary-dark: #C86A18;
-    --gh-border: #E8D9C6;
-    --gh-star: #F1C40F;
-    --gh-muted: #9C8878;
-    --gh-danger: #E74C3C;
-    --gh-radius: 18px;
-    --gh-shadow: 0 5px 20px rgba(90, 62, 43, 0.06);
+  --gh-bg: #FFF8EE;
+  --gh-card-bg: #FFFFFF;
+  --gh-text: #5A3E2B;
+  --gh-primary: #E67E22;
+  --gh-border: #E1D4C1;
+  --gh-star: #F1C40F;
 }
 
 body.dark {
-    --gh-bg: #2B1E16;
-    --gh-card-bg: #3A2A20;
-    --gh-text: #F5E9DC;
-    --gh-border: #4A3528;
-    --gh-muted: #BCA797;
+  --gh-bg: #2B1E16;
+  --gh-card-bg: #3A2A20;
+  --gh-text: #F5E9DC;
+  --gh-border: #4A3528;
 }
 
+* { box-sizing: border-box; }
+html { font-size: clamp(14px, 2.2vw, 16px); }
+body, input, button, textarea, select { font-family: 'GeekbleMalrangiche', sans-serif !important; }
+body { margin: 0; background: var(--gh-bg); color: var(--gh-text); line-height: 1.6; }
 
-/* ========================================
-   RESET
-======================================== */
+/* Navbar */
+.gh-header { background: var(--gh-card-bg); border-bottom: 1px solid var(--gh-border); height: 64px; display: flex; justify-content: center; position: sticky; top: 0; z-index: 1000; }
+.gh-nav-inner { width: 100%; max-width: 1000px; padding: 0 clamp(14px, 3vw, 24px); display: flex; justify-content: space-between; align-items: center; }
+.gh-logo { display: flex; align-items: center; gap: 8px; font-size: clamp(1.15rem, 3.5vw, 1.4rem); font-weight: 800; color: var(--gh-primary); cursor: pointer; }
+.gh-logo img { width: 32px; height: 32px; object-fit: contain; }
 
-* {
-    box-sizing: border-box;
+.gh-auth-zone { display: flex; align-items: center; gap: 15px; }
+.gh-nav-link { font-size: clamp(0.85rem, 2.2vw, 0.95rem); cursor: pointer; font-weight: 600; color: #777; }
+
+/* 회원가입 버튼 디자인 */
+.gh-btn-signup { 
+    background: var(--gh-primary); color: white; border: none; padding: 10px 22px; 
+    border-radius: 50px; font-weight: 800; cursor: pointer; 
+    box-shadow: 0 4px 0 #c86a18; transition: 0.1s; 
+}
+.gh-btn-signup:active { transform: translateY(2px); box-shadow: 0 2px 0 #c86a18; }
+
+/* Main */
+.gh-main-container { max-width: 700px; margin: 20px auto; padding: 0 15px; }
+.gh-card { background: var(--gh-card-bg); border: 1px solid var(--gh-border); border-radius: 12px; padding: 20px; margin-bottom: 20px; box-shadow: 0 2px 10px rgba(0,0,0,0.03); }
+.gh-card-title { margin-top: 0; font-size: 1rem; color: var(--gh-primary); font-weight: 800; }
+
+/* Allergy Chips */
+.gh-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.gh-chip { padding: 8px 14px; border: 1px solid var(--gh-border); border-radius: 50px; font-size: 13px; cursor: pointer; background: var(--gh-bg); white-space: nowrap; }
+.gh-chip.active { background: #E74C3C; color: white; border-color: #E74C3C; }
+
+/* Buttons */
+.gh-hero-section { margin-bottom: 30px; display: flex; flex-direction: column; gap: 12px; }
+.gh-btn-main { width: 100%; padding: 18px; background: var(--gh-primary); color: white; border: none; border-radius: 12px; font-size: clamp(1rem, 3vw, 1.15rem); font-weight: 800; cursor: pointer; box-shadow: 0 4px 0 #c86a18; transition: 0.1s; }
+.gh-btn-main:active { transform: translateY(2px); box-shadow: 0 2px 0 #c86a18; }
+.gh-btn-outline { width: 100%; padding: 12px; background: var(--gh-card-bg); border: 2px solid var(--gh-primary); color: var(--gh-primary); border-radius: 10px; font-weight: bold; cursor: pointer; transition: 0.2s; }
+.gh-btn-outline:hover { background: #fff8f0; }
+
+/* Tabs (카테고리) */
+.gh-tabs { border-bottom: 1px solid var(--gh-border); margin-bottom: 20px; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.gh-tab-list { display: flex; gap: 18px; }
+.gh-tab-btn { background: none; border: none; padding: 12px 2px; font-size: clamp(0.85rem, 2.4vw, 0.95rem); font-weight: 600; color: #999; cursor: pointer; border-bottom: 3px solid transparent; white-space: nowrap; }
+.gh-tab-btn.active { color: var(--gh-primary); border-bottom-color: var(--gh-primary); }
+
+/* Result Card */
+.gh-result-card { padding: clamp(28px, 5vw, 40px) 16px; text-align: center; background: var(--gh-card-bg); border: 2px dashed var(--gh-primary); border-radius: 16px; font-size: clamp(1.15rem, 3.5vw, 1.4rem); font-weight: bold; margin: 15px 0 30px; color: #888; }
+
+/* Snack Items */
+.gh-snack-list { padding: 0; margin: 0; display: flex; flex-direction: column; gap: 8px; list-style: none; }
+.gh-snack-item { background: var(--gh-card-bg); border: 1px solid var(--gh-border); border-radius: 10px; padding: 12px 18px; display: flex; justify-content: space-between; align-items: center; font-size: clamp(0.92rem, 2.5vw, 1rem); }
+
+/* 즐겨찾기 별 */
+.gh-fav-star { background: none; border: none; cursor: pointer; color: #ddd; padding: 0; transition: transform 0.2s; display: flex; align-items: center; justify-content: center; width: 32px; height: 32px; font-size: 1.2rem; }
+.gh-fav-star.on { color: var(--gh-star); }
+.gh-fav-star:hover { transform: scale(1.2); }
+
+/* Modal */
+.gh-modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); justify-content: center; align-items: center; z-index: 2000; padding: 16px; }
+.gh-modal-box {
+  background: var(--gh-card-bg);
+  width: 92%; max-width: 360px; padding: 15px 20px;
+  border-radius: 24px; position: relative;
+  height: auto; max-height: 88vh; overflow-y: auto; display: flex; flex-direction: column;
 }
 
-html {
-    font-size: 16px;
-    scroll-behavior: smooth;
+.gh-modal-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; padding-top: 10px; }
+.gh-modal-head h2 { font-size: 1.15rem; margin: 0; line-height: 1.4; }
+.gh-modal-close { font-size: 30px; cursor: pointer; color: #aaa; background: none; border: none; line-height: 1; padding: 0; width: 30px; height: 30px; display: flex; align-items: center; justify-content: center; }
+.gh-modal-close:hover { color: #666; }
+
+.gh-input { width: 100%; padding: 12px; margin-bottom: 8px; border: 1px solid var(--gh-border); border-radius: 8px; background: var(--gh-bg); color: var(--gh-text); font-size: 14px; }
+.gh-btn-submit { width: 100%; padding: 12px; background: var(--gh-primary); color: white; border: none; border-radius: 8px; font-weight: bold; cursor: pointer; margin-top: 6px; }
+.gh-btn-submit:hover { background: #d86a1a; }
+
+/* 상세 정보 섹션 */
+.snack-detail-info { padding: 15px 0; border-top: 1px solid var(--gh-border); }
+
+/* ======================================
+   기존 UI 유지 - 기능 호환 패치
+====================================== */
+
+/* 추가했던 메인 소개 배너 제거 */
+.gh-intro {
+    display: none;
 }
 
-body,
-input,
-button,
-textarea,
-select {
-    font-family: 'GeekbleMalrangiche',
-                 'Apple SD Gothic Neo',
-                 'Malgun Gothic',
-                 sans-serif !important;
-    font-weight: normal;
+.gh-footer {
+    display: none;
 }
 
-body {
-    margin: 0;
+/* 헤더 버튼 초기화 */
+.gh-nav-link {
+    background: none;
+    border: none;
+    padding: 4px;
+}
+
+.gh-user-name {
+    max-width: 120px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* 기존 한 줄 간식 목록 */
+.gh-snack-info {
+    flex: 1;
+    min-width: 0;
+}
+
+.gh-snack-name {
+    background: none;
+    border: none;
     color: var(--gh-text);
-    background: var(--gh-bg);
-    line-height: 1.6;
-    -webkit-tap-highlight-color: transparent;
-}
-
-button,
-input {
-    font-size: 1rem;
-}
-
-button {
+    padding: 0;
+    font-size: inherit;
+    font-weight: 800;
     cursor: pointer;
-    touch-action: manipulation;
+    text-align: left;
 }
 
-button:focus-visible {
-    outline: 3px solid var(--gh-primary);
-    outline-offset: 3px;
+.gh-snack-tag {
+    display: block;
+    font-size: 11px;
+    color: #999;
 }
 
-button:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
+/* 즐겨찾기 SVG 별표 */
+.gh-fav-star {
+    width: 32px;
+    height: 32px;
+    flex-shrink: 0;
+    color: #BBAA99;
 }
 
-img {
-    user-select: none;
-    -webkit-user-drag: none;
+.gh-fav-star svg {
+    display: block !important;
+    width: 23px;
+    height: 23px;
+    flex-shrink: 0;
+    stroke: currentColor;
+    pointer-events: none;
+}
+
+.gh-fav-star.on {
+    color: var(--gh-star);
+}
+
+/* 즐겨찾기 목록 버튼 */
+.gh-btn-outline {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+.gh-btn-outline svg {
+    width: 18px;
+    height: 18px;
+}
+
+/* 팝업 닫기 버튼 - 폰트와 무관 */
+.gh-modal-close {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    z-index: 10;
+
+    width: 32px;
+    height: 32px;
+
+    display: flex !important;
+    align-items: center;
+    justify-content: center;
+
+    background: none;
+    border: none;
+    color: #777;
+
+    font-size: 0;
+    cursor: pointer;
+}
+
+/* CSS로 직접 X 그리기 */
+.gh-modal-close::before,
+.gh-modal-close::after {
+    content: "";
+    position: absolute;
+
+    width: 17px;
+    height: 2px;
+
+    background: currentColor;
+    border-radius: 2px;
+}
+
+.gh-modal-close::before {
+    transform: rotate(45deg);
+}
+
+.gh-modal-close::after {
+    transform: rotate(-45deg);
+}
+
+/* SVG와 CSS X 중복 방지 */
+.gh-modal-close svg {
+    display: none;
+}
+
+.gh-modal-close:hover {
+    background: var(--gh-bg);
+    border-radius: 50%;
+    color: var(--gh-primary);
+}
+
+/* 최신 HTML 팝업을 초기 스타일로 */
+.gh-modal-brand {
+    padding: 10px 32px 16px 0;
+    text-align: left;
+}
+
+.gh-modal-brand img {
+    display: none;
+}
+
+.gh-modal-brand h2 {
+    font-size: 1.15rem;
+    margin: 0;
+}
+
+.gh-modal-box {
+    max-height: 88vh;
+    max-height: 88dvh;
 }
 
 body.modal-open {
     overflow: hidden;
 }
 
-
-/* ========================================
-   HEADER
-======================================== */
-
-.gh-header {
-    position: sticky;
-    top: 0;
-    z-index: 1000;
-    background: var(--gh-card-bg);
-    border-bottom: 1px solid var(--gh-border);
-}
-
-.gh-nav-inner {
-    max-width: 1150px;
-    min-height: 72px;
-    padding: 12px 24px;
-    margin: 0 auto;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-}
-
-.gh-logo {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    color: var(--gh-primary);
-    font-size: 1.35rem;
-    cursor: pointer;
-    white-space: nowrap;
-}
-
-.gh-logo img {
-    width: 36px;
-    height: 36px;
-    object-fit: contain;
-}
-
-.gh-auth-zone {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    min-width: 0;
-}
-
-.gh-nav-link {
-    border: 0;
-    background: transparent;
-    padding: 8px 10px;
-    color: var(--gh-text);
-    border-radius: 10px;
-    font-size: 0.9rem;
-    white-space: nowrap;
-}
-
-.gh-nav-link:hover {
-    background: var(--gh-bg);
-    color: var(--gh-primary);
-}
-
-.gh-user-name {
-    max-width: 180px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.gh-btn-signup {
-    background: var(--gh-primary);
-    color: white;
-    border: none;
-    padding: 10px 20px;
-    border-radius: 12px;
-    box-shadow: 0 3px 0 var(--gh-primary-dark);
-    white-space: nowrap;
-}
-
-.gh-btn-signup:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 var(--gh-primary-dark);
-}
-
-
-/* ========================================
-   MAIN
-======================================== */
-
-.gh-main-container {
-    width: 100%;
-    max-width: 960px;
-    padding: 24px;
-    margin: 0 auto;
-}
-
-.gh-intro {
-    text-align: center;
-    padding: 20px 12px 28px;
-}
-
-.gh-hero-cookie {
-    width: 92px;
-    height: 92px;
-    object-fit: contain;
-    filter: drop-shadow(0 8px 12px rgba(90,62,43,.12));
-}
-
-.gh-intro h1 {
-    margin: 12px 0 4px;
-    color: var(--gh-text);
-    font-size: clamp(1.7rem, 5vw, 2.3rem);
-}
-
-.gh-intro p {
-    margin: 0;
-    color: var(--gh-muted);
-    font-size: 0.95rem;
-}
-
-
-/* ========================================
-   USER CARD
-======================================== */
-
-.gh-card {
-    padding: 22px;
-    margin-bottom: 20px;
-    background: var(--gh-card-bg);
-    border: 1px solid var(--gh-border);
-    border-radius: var(--gh-radius);
-    box-shadow: var(--gh-shadow);
-}
-
-.gh-card-title {
-    margin: 0 0 8px;
-    color: var(--gh-primary);
-    font-size: 1.1rem;
-}
-
-.gh-welcome-txt {
-    margin: 0 0 16px;
-    font-size: 1rem;
-}
-
-.gh-label {
-    font-size: 0.9rem;
-    color: var(--gh-muted);
-}
-
-.gh-allergy-group {
-    padding-top: 12px;
-    border-top: 1px solid var(--gh-border);
-}
-
-
-/* ========================================
-   MAIN ACTION BUTTONS
-======================================== */
-
-.gh-hero-section {
-    display: grid;
-    grid-template-columns: 2fr 1fr;
-    gap: 12px;
-    margin-bottom: 20px;
-}
-
-.gh-btn-main,
-.gh-btn-outline {
-    min-height: 58px;
-    padding: 15px 18px;
-    border-radius: 14px;
-    font-size: 1.05rem;
-    transition: transform .15s, background .15s;
-}
-
-.gh-btn-main {
-    border: 0;
-    color: #fff;
-    background: var(--gh-primary);
-    box-shadow: 0 4px 0 var(--gh-primary-dark);
-}
-
-.gh-btn-main:hover {
-    background: #ED8C36;
-}
-
-.gh-btn-main:active {
-    transform: translateY(3px);
-    box-shadow: 0 1px 0 var(--gh-primary-dark);
-}
-
-.gh-btn-outline {
-    background: var(--gh-card-bg);
-    border: 2px solid var(--gh-primary);
-    color: var(--gh-primary);
-}
-
-.gh-btn-outline:hover {
-    background: var(--gh-bg);
-}
-
-
-/* ========================================
-   RANDOM RESULT
-======================================== */
-
-.gh-result-card {
-    min-height: 145px;
-    background: var(--gh-card-bg);
-    border: 2px dashed var(--gh-primary);
-    border-radius: 20px;
-    padding: 30px 20px;
-    margin-bottom: 32px;
-    text-align: center;
-
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-
-    color: var(--gh-muted);
-    font-size: 1.2rem;
-}
-
-.gh-result-label {
-    font-size: 0.95rem;
-    color: var(--gh-muted);
-}
-
-.gh-result-name {
-    background: none;
-    border: 0;
-    color: var(--gh-primary);
-    font-size: clamp(1.5rem, 5vw, 2rem);
-    padding: 4px 12px;
-}
-
-.gh-result-note {
-    display: block;
-    color: var(--gh-muted);
-    font-size: 0.72rem;
-    line-height: 1.6;
-}
-
-
-/* ========================================
-   SECTION HEADING
-======================================== */
-
-.gh-section-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 14px;
-}
-
-.gh-section-heading h2 {
-    font-size: 1.4rem;
-    margin: 0;
-}
-
-
-/* ========================================
-   CATEGORY TABS
-======================================== */
-
-.gh-tabs {
-    overflow-x: auto;
-    scrollbar-width: none;
-    margin-bottom: 16px;
-}
-
-.gh-tabs::-webkit-scrollbar {
-    display: none;
-}
-
-.gh-tab-list {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 4px 0;
-}
-
-.gh-tab-btn {
-    flex-shrink: 0;
-    border: 1px solid var(--gh-border);
-    background: var(--gh-card-bg);
-    color: var(--gh-text);
-    border-radius: 12px;
-    padding: 10px 16px;
-    white-space: nowrap;
-    font-size: 0.9rem;
-    transition: .15s;
-}
-
-.gh-tab-btn:hover {
-    border-color: var(--gh-primary);
-    color: var(--gh-primary);
-}
-
-.gh-tab-btn.active {
-    color: white;
-    border-color: var(--gh-primary);
-    background: var(--gh-primary);
-}
-
-
-/* ========================================
-   SEARCH
-======================================== */
-
-.gh-search-wrap {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-bottom: 16px;
-}
-
-#snack-search {
-    min-height: 52px;
-    margin: 0;
-    padding: 14px 18px;
-    border-radius: 14px;
-    background: var(--gh-card-bg);
-    border: 1px solid var(--gh-border);
-}
-
-.gh-snack-count {
-    color: var(--gh-muted);
-    font-size: 0.85rem;
-    text-align: right;
-    padding-right: 4px;
-}
-
-.gh-allergy-note {
-    font-size: 0.75rem;
-    color: var(--gh-muted);
-    margin: 0 0 16px;
-    line-height: 1.7;
-}
-
-
-/* ========================================
-   SNACK GRID
-======================================== */
-
-.gh-snack-list {
-    padding: 0;
-    margin: 0;
-    list-style: none;
-
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 12px;
-}
-
-.gh-snack-item {
-    min-height: 84px;
-    padding: 16px;
-    background: var(--gh-card-bg);
-    border: 1px solid var(--gh-border);
-    border-radius: 15px;
-    box-shadow: 0 2px 6px rgba(90,62,43,.03);
-
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-
-    transition: transform .15s, border-color .15s;
-}
-
-.gh-snack-item:hover {
-    transform: translateY(-2px);
-    border-color: var(--gh-primary);
-    box-shadow: var(--gh-shadow);
-}
-
-.gh-snack-info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    min-width: 0;
-    flex: 1;
-}
-
-.gh-snack-name {
-    background: transparent;
-    color: var(--gh-text);
-    border: 0;
-    text-align: left;
-    padding: 4px 0;
-    font-size: 1rem;
-    overflow-wrap: anywhere;
-}
-
-.gh-snack-name:hover {
-    color: var(--gh-primary);
-}
-
-.gh-snack-tag {
-    background: var(--gh-bg);
-    color: var(--gh-muted);
-    font-size: 0.7rem;
-    border-radius: 6px;
-    padding: 2px 7px;
-}
-
-.gh-fav-star {
-    flex-shrink: 0;
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 12px;
-    background: var(--gh-bg);
-    color: #C8BCAE;
-    font-size: 1.3rem;
-
-    display: flex;
-    justify-content: center;
-    align-items: center;
-}
-
-.gh-fav-star.on {
-    background: #FFF3CD;
-    color: #E4AE00;
-}
-
-.gh-fav-star:hover {
-    transform: scale(1.06);
-}
-
-.gh-empty {
-    grid-column: 1 / -1;
-    padding: 48px 20px;
-    text-align: center;
-    color: var(--gh-muted);
-    border: 1px dashed var(--gh-border);
-    border-radius: 16px;
-}
-
-
-/* ========================================
-   MODAL OVERLAY
-======================================== */
-
-.gh-modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    z-index: 99999;
-
-    align-items: center;
-    justify-content: center;
-
-    background: rgba(40, 25, 15, .5);
-    backdrop-filter: blur(5px);
-    -webkit-backdrop-filter: blur(5px);
-
-    padding: 20px;
-    overflow-y: auto;
-}
-
-
-/* ========================================
-   MODAL BOX
-======================================== */
-
-.gh-modal-box {
-    position: relative;
-    width: 100%;
-    max-width: 450px;
-    max-height: 92vh;
-    max-height: 92dvh;
-
-    overflow-y: auto;
-    overscroll-behavior: contain;
-
-    padding: 28px;
-    background: var(--gh-card-bg);
-    color: var(--gh-text);
-
-    border: 1px solid var(--gh-border);
-    border-radius: 24px;
-
-    box-shadow: 0 20px 70px rgba(0,0,0,.22);
-
-    animation: modalAppear .18s ease-out;
-}
-
-@keyframes modalAppear {
-    from {
-        opacity: 0;
-        transform: translateY(12px) scale(.98);
-    }
-
-    to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-    }
-}
-
-
-/* ========================================
-   CLOSE BUTTON
-   폰트에 의존하지 않는 SVG X 버튼
-======================================== */
-
-.gh-modal-close {
-    position: absolute;
-    top: 12px;
-    right: 12px;
-    z-index: 100;
-
-    display: flex !important;
-    align-items: center;
-    justify-content: center;
-
-    width: 42px;
-    height: 42px;
-    min-width: 42px;
-    min-height: 42px;
-
-    padding: 0;
-    margin: 0;
-
-    background: #F2E9DE;
-    color: #5A3E2B;
-
-    border: 0;
-    border-radius: 50%;
-
-    visibility: visible !important;
-    opacity: 1 !important;
-}
-
-.gh-modal-close svg {
-    display: block;
-    width: 22px;
-    height: 22px;
-    flex-shrink: 0;
-    pointer-events: none;
-}
-
-.gh-modal-close:hover {
-    color: #fff;
-    background: var(--gh-primary);
-}
-
-.gh-modal-close:active {
-    transform: scale(.94);
-}
-
-
-/* ========================================
-   MODAL BRAND
-======================================== */
-
-.gh-modal-brand {
-    text-align: center;
-    padding: 10px 20px 18px;
-}
-
-.gh-modal-brand img {
-    width: 65px;
-    height: 65px;
-    object-fit: contain;
-}
-
-.gh-modal-brand h2 {
-    font-size: 1.6rem;
-    margin: 6px 0 0;
-    overflow-wrap: anywhere;
-}
-
-
-/* ========================================
-   INPUTS
-======================================== */
-
-.gh-field-label {
-    display: block;
-    font-size: .85rem;
-    margin-bottom: 6px;
-}
-
-.gh-input {
-    width: 100%;
-    min-height: 48px;
-    padding: 12px 14px;
-    margin-bottom: 16px;
-
-    background: var(--gh-bg);
-    color: var(--gh-text);
-
-    border: 1px solid var(--gh-border);
-    border-radius: 12px;
-
-    font-size: 16px;
-    outline: none;
-
-    transition: border-color .15s, box-shadow .15s;
-}
-
-.gh-input:focus {
-    border-color: var(--gh-primary);
-    box-shadow: 0 0 0 3px rgba(230,126,34,.12);
-}
-
-.gh-input::placeholder {
-    color: #B6A393;
-}
-
-
-/* ========================================
-   SUBMIT BUTTON
-======================================== */
-
-.gh-btn-submit {
-    width: 100%;
-    min-height: 50px;
-    padding: 12px 16px;
-    margin-top: 12px;
-
-    background: var(--gh-primary);
-    color: white;
-
-    border: 0;
-    border-radius: 12px;
-
-    font-size: 1rem;
-    box-shadow: 0 3px 0 var(--gh-primary-dark);
-}
-
-.gh-btn-submit:hover {
-    background: #ED8C36;
-}
-
-.gh-btn-submit:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 var(--gh-primary-dark);
-}
-
-.gh-auth-switch {
-    text-align: center;
-    color: var(--gh-muted);
-    margin-top: 20px;
-    font-size: .8rem;
-}
-
-.gh-auth-switch button {
-    background: none;
-    border: 0;
-    color: var(--gh-primary);
-    font-size: .85rem;
-    padding: 4px;
-}
-
-
-/* ========================================
-   ALLERGY SELECTION
-======================================== */
-
-.gh-allergy-heading {
-    margin: 10px 0 12px;
-}
-
-.gh-allergy-heading h3 {
-    font-size: 1.05rem;
-    margin: 0;
-}
-
-.gh-allergy-heading p {
-    font-size: .8rem;
-    color: var(--gh-muted);
-    margin: 4px 0 0;
-}
-
+/* 알레르기 선택 - 기존 둥근 버튼 */
 .gh-allergy-grid {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    display: flex;
+    flex-wrap: wrap;
     gap: 8px;
-    max-height: 270px;
+    max-height: 230px;
     overflow-y: auto;
     padding: 3px;
 }
 
-.gh-chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-top: 10px;
-}
-
-.gh-chip {
-    background: var(--gh-bg);
-    border: 1px solid var(--gh-border);
-    border-radius: 12px;
-    padding: 8px 12px;
-    color: var(--gh-text);
-    font-size: .85rem;
-}
-
 .allergy-chip {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: flex-start;
+    justify-content: center;
+    gap: 6px;
 
-    gap: 8px;
-    min-width: 0;
-    min-height: 48px;
+    padding: 7px 12px;
 
-    padding: 9px;
-
-    border-radius: 12px;
-    border: 1px solid var(--gh-border);
     background: var(--gh-bg);
     color: var(--gh-text);
 
-    font-size: .82rem;
-    text-align: left;
+    border: 1px solid var(--gh-border);
+    border-radius: 50px;
 
-    transition: .12s;
-}
-
-.allergy-chip span {
-    overflow-wrap: anywhere;
-}
-
-.allergy-chip:hover {
-    border-color: var(--gh-primary);
+    font-size: 13px;
+    white-space: normal;
 }
 
 .allergy-chip.active {
-    background: #FFF0ED;
-    border-color: var(--gh-danger);
-    color: #BA3325;
+    background: #E74C3C;
+    color: white;
+    border-color: #E74C3C;
 }
 
+/* Microsoft Fluent 3D 이미지 */
 .allergy-icon {
-    width: 29px;
-    height: 29px;
-    flex-shrink: 0;
+    width: 24px;
+    height: 24px;
     object-fit: contain;
+    flex-shrink: 0;
     pointer-events: none;
 }
 
 .allergy-icon-fallback {
-    width: 29px;
-    flex-shrink: 0;
-    font-size: 22px;
-    text-align: center;
+    font-family: "Segoe UI Emoji",
+                 "Apple Color Emoji",
+                 sans-serif !important;
 }
 
 .allergy-check {
-    margin-left: auto;
-    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     font-family: sans-serif;
-    font-size: 13px;
-    color: var(--gh-danger);
+}
+
+.allergy-check svg {
+    width: 14px;
+    height: 14px;
 }
 
 .gh-selected-count {
-    font-size: .8rem;
+    font-size: 12px;
     color: var(--gh-primary);
     text-align: right;
     margin: 8px 0;
 }
 
-
-/* ========================================
-   SNACK DETAILS
-======================================== */
-
-.snack-detail-info {
-    border-top: 1px solid var(--gh-border);
-    padding-top: 16px;
-}
-
-.snack-detail-info p {
-    margin: 8px 0;
-}
-
-.snack-detail-info .gh-allergy-note {
-    padding: 12px;
-    margin-top: 20px;
-    border-radius: 10px;
-    background: var(--gh-bg);
-}
-
-
-/* ========================================
-   FOOTER
-======================================== */
-
-.gh-footer {
-    margin-top: 48px;
-    padding: 20px 0;
-    border-top: 1px solid var(--gh-border);
-    color: var(--gh-muted);
-    text-align: center;
-    font-size: .85rem;
-}
-
-.gh-footer span {
-    display: block;
-    font-size: .75rem;
-}
-
-
-/* ========================================
-   SCROLLBAR
-======================================== */
-
-.gh-modal-box::-webkit-scrollbar,
-.gh-allergy-grid::-webkit-scrollbar {
-    width: 6px;
-}
-
-.gh-modal-box::-webkit-scrollbar-thumb,
-.gh-allergy-grid::-webkit-scrollbar-thumb {
-    background: #D9C3AE;
-    border-radius: 8px;
-}
-
-
-/* ========================================
-   MOBILE
-======================================== */
-
-@media (max-width: 600px) {
-
-    .gh-nav-inner {
-        min-height: 62px;
-        padding: 10px 14px;
-    }
-
-    .gh-logo {
-        gap: 6px;
-        font-size: 1.05rem;
-    }
-
-    .gh-logo img {
-        width: 30px;
-        height: 30px;
-    }
-
-    .gh-auth-zone {
-        gap: 5px;
-    }
-
-    .gh-nav-link {
-        padding: 7px 5px;
-        font-size: .8rem;
-    }
-
-    .gh-btn-signup {
-        padding: 9px 12px;
-        font-size: .8rem;
-    }
-
-    .gh-user-name {
-        max-width: 90px;
-        font-size: .85rem;
-    }
-
-    .gh-main-container {
-        padding: 16px;
-    }
-
-    .gh-intro {
-        padding-top: 12px;
-    }
-
-    .gh-hero-cookie {
-        width: 76px;
-        height: 76px;
-    }
-
-    .gh-hero-section {
-        grid-template-columns: 1fr;
-        gap: 10px;
-    }
-
-    .gh-btn-outline {
-        min-height: 45px;
-        padding: 10px;
-        font-size: .9rem;
-    }
-
-    .gh-snack-list {
-        grid-template-columns: 1fr;
-        gap: 9px;
-    }
-
-    .gh-snack-item {
-        min-height: 70px;
-        padding: 12px 14px;
-    }
-
-    .gh-modal {
-        padding: 12px;
-    }
-
-    .gh-modal-box {
-        padding: 22px;
-        border-radius: 20px;
-        max-height: 90dvh;
-    }
-
-    .gh-modal-close {
-        top: 10px;
-        right: 10px;
-    }
-
-    .gh-allergy-grid {
-        max-height: 220px;
-    }
-
-    .allergy-icon {
-        width: 25px;
-        height: 25px;
-    }
-
-    .allergy-chip {
-        font-size: .75rem;
-        gap: 6px;
-        padding: 8px;
-    }
-
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    *,
-    *::before,
-    *::after {
-        animation: none !important;
-        transition: none !important;
-        scroll-behavior: auto !important;
-    }
-}
-
-/* ========================================
-   SNACK CHOOSER UI IMPROVEMENT
-   기존 긱블말랑이체 유지
-======================================== */
-
-:root {
-    --gh-bg: #FFF8EE;
-    --gh-card-bg: #FFFFFF;
-    --gh-text: #503625;
-    --gh-primary: #E98026;
-    --gh-primary-dark: #CF6A17;
-    --gh-border: #EADCCD;
-    --gh-muted: #978374;
-    --gh-star: #FFBD2E;
-}
-
-
-/* ========================================
-   메인 레이아웃
-======================================== */
-
-.gh-main-container {
-    max-width: 850px;
-    margin: 0 auto;
-    padding: 24px 20px;
-}
-
-.gh-header {
-    box-shadow: 0 2px 12px rgba(80, 54, 37, .04);
-}
-
-.gh-nav-inner {
-    max-width: 1000px;
-    min-height: 64px;
-}
-
-.gh-intro {
-    padding: 12px 0 24px;
-}
-
-.gh-hero-cookie {
-    width: 68px;
-    height: 68px;
-}
-
-.gh-intro h1 {
-    font-size: clamp(1.6rem, 4vw, 2rem);
-    margin: 8px 0 4px;
-}
-
-.gh-intro p {
-    font-size: .85rem;
-}
-
-.gh-hero-section {
-    gap: 10px;
-    margin-bottom: 16px;
-}
-
-
-/* ========================================
-   버튼
-======================================== */
-
-.gh-btn-main,
-.gh-btn-outline {
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    gap: 8px;
-
-    min-height: 52px;
-
-    border-radius: 12px;
-
-    font-size: .95rem;
-}
-
-.gh-btn-main {
-    box-shadow: 0 3px 0 var(--gh-primary-dark);
-}
-
-.gh-btn-outline {
-    border-width: 1.5px;
-}
-
-.gh-btn-outline svg {
-    width: 22px !important;
-    height: 22px !important;
-    display: block;
-    flex-shrink: 0;
-}
-
-.gh-btn-signup {
-    border-radius: 10px;
-}
-
-
-/* ========================================
-   추천 결과
-======================================== */
-
-.gh-result-card {
-
-    min-height: 125px;
-
-    border: 1.5px solid var(--gh-border);
-    border-radius: 16px;
-
-    background: #FFFFFF;
-
-    padding: 24px 16px;
-    margin: 0 0 26px;
-
-    box-shadow: 0 3px 10px rgba(80,54,37,.03);
-}
-
-.gh-result-name {
-    font-size: clamp(1.4rem, 4vw, 1.9rem);
-    color: var(--gh-primary);
-}
-
-.gh-result-note {
-    max-width: 100%;
-}
-
-
-/* ========================================
-   카테고리
-======================================== */
-
-.gh-tab-list {
-    gap: 6px;
-}
-
-.gh-tab-btn {
-    padding: 9px 14px;
-    border-radius: 10px;
-    background: transparent;
-    border: 1px solid transparent;
-    color: var(--gh-muted);
-}
-
-.gh-tab-btn.active {
-    background: #FCE6D0;
-    border-color: #F5C69D;
-    color: #B85D19;
-}
-
-.gh-tab-btn:hover {
-    background: #FFF1E3;
-}
-
-
-/* ========================================
-   검색창
-======================================== */
-
+/* 검색창 */
 .gh-search-wrap {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
 }
 
 .gh-search-field {
     position: relative;
-    width: 100%;
 }
 
 .gh-search-icon {
-
     position: absolute;
     top: 50%;
-    left: 15px;
-
+    left: 12px;
     transform: translateY(-50%);
-
-    display: flex;
-    align-items: center;
-    justify-content: center;
-
-    color: #A38C79;
-
-    width: 20px;
-    height: 20px;
-
+    color: #999;
     pointer-events: none;
 }
 
 .gh-search-icon svg {
     display: block;
-    width: 20px;
-    height: 20px;
+    width: 18px;
+    height: 18px;
 }
 
 #snack-search {
-
     width: 100%;
-
-    min-height: 48px;
-
-    padding: 12px 14px 12px 46px;
-
-    border-radius: 12px;
-    border: 1px solid var(--gh-border);
-
+    margin-bottom: 0;
     background: var(--gh-card-bg);
-
-    margin: 0;
-}
-
-.gh-snack-count {
-    font-size: .78rem;
-    padding: 4px;
-}
-
-
-/* ========================================
-   간식 목록
-======================================== */
-
-.gh-snack-list {
-
-    display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
-    gap: 9px;
-}
-
-.gh-snack-item {
-
-    min-height: 66px;
-
-    padding: 10px 12px;
-
-    border: 1px solid var(--gh-border);
-    border-radius: 12px;
-
-    background: var(--gh-card-bg);
-
-    box-shadow: none;
-
-    transition:
-        background .15s,
-        border-color .15s;
-}
-
-.gh-snack-item:hover {
-
-    transform: none;
-
-    background: #FFFCF8;
-    border-color: #E9B68C;
-
-    box-shadow: none;
-}
-
-.gh-snack-name {
-
-    font-size: .95rem;
-
-    padding: 4px 0;
-
-    line-height: 1.5;
-}
-
-.gh-snack-tag {
-
-    font-size: .68rem;
-
-    border: 0;
-
-    background: #F8F0E7;
-
-    color: #927C69;
-
-    border-radius: 5px;
-
-    padding: 2px 6px;
-}
-
-
-/* ========================================
-   즐겨찾기 SVG 별표
-======================================== */
-
-.gh-fav-star {
-
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-
-    visibility: visible !important;
-    opacity: 1 !important;
-
-    flex-shrink: 0;
-
-    width: 38px;
-    height: 38px;
-
-    min-width: 38px;
-    min-height: 38px;
-
-    padding: 8px !important;
-
-    border: 0;
-    border-radius: 10px;
-
-    background: transparent;
-
-    color: #B49E8A !important;
-
-    cursor: pointer;
-}
-
-.gh-fav-star svg {
-
-    display: block !important;
-
-    width: 23px !important;
-    height: 23px !important;
-
-    min-width: 23px;
-    min-height: 23px;
-
-    visibility: visible !important;
-    opacity: 1 !important;
-
-    pointer-events: none;
-}
-
-.gh-fav-star:hover {
-
-    background: #FFF1D5;
-
-    color: #E9A514 !important;
-
-    transform: none;
-}
-
-.gh-fav-star.on {
-    background: #FFF3D8;
-    color: #FFBD2E !important;
-}
-
-.gh-fav-star:active {
-    transform: scale(.9);
-}
-
-
-/* ========================================
-   팝업
-======================================== */
-
-.gh-modal {
-
-    z-index: 99999 !important;
-
-    background: rgba(42, 27, 17, .45);
-
-    backdrop-filter: blur(4px);
-    -webkit-backdrop-filter: blur(4px);
-
-    padding: 16px;
-}
-
-.gh-modal-box {
-
-    position: relative;
-
-    width: 100%;
-    max-width: 440px;
-
-    max-height: 90vh;
-    max-height: 90dvh;
-
-    padding: 22px;
-
-    border: 1px solid var(--gh-border);
-    border-radius: 20px;
-
-    background: var(--gh-card-bg);
-
-    box-shadow:
-        0 20px 60px rgba(45,30,20,.18);
-
-    overflow-y: auto;
-
-    overscroll-behavior: contain;
-}
-
-
-/* ========================================
-   팝업 X 버튼
-   스크롤해도 상단에 표시
-======================================== */
-
-.gh-modal-close {
-
-    position: sticky !important;
-
-    top: 0 !important;
-    right: auto !important;
-
-    margin: 0 0 -40px auto !important;
-
-    z-index: 999 !important;
-
-    display: flex !important;
-
-    align-items: center !important;
-    justify-content: center !important;
-
-    width: 40px !important;
-    height: 40px !important;
-
-    min-width: 40px !important;
-    min-height: 40px !important;
-
-    flex-shrink: 0;
-
-    padding: 0 !important;
-
-    background: #F3EBE2 !important;
-    color: #674B37 !important;
-
-    border: 1px solid #E6D8CA !important;
-
-    border-radius: 12px !important;
-
-    visibility: visible !important;
-    opacity: 1 !important;
-
-    cursor: pointer;
-}
-
-.gh-modal-close svg {
-
-    display: block !important;
-
-    width: 22px !important;
-    height: 22px !important;
-
-    min-width: 22px;
-    min-height: 22px;
-
-    fill: none !important;
-
-    stroke: currentColor !important;
-
-    visibility: visible !important;
-    opacity: 1 !important;
-
-    pointer-events: none;
-}
-
-.gh-modal-close:hover {
-
-    background: #E8D7C7 !important;
-
-    color: #503625 !important;
-}
-
-
-/* ========================================
-   팝업 내부
-======================================== */
-
-.gh-modal-brand {
-
-    padding: 8px 42px 20px;
-
-    text-align: center;
-}
-
-.gh-modal-brand img {
-    width: 52px;
-    height: 52px;
-}
-
-.gh-modal-brand h2 {
-
-    margin: 6px 0 0;
-
-    font-size: 1.45rem;
-}
-
-.gh-field-label {
-
-    color: var(--gh-text);
-
-    font-size: .85rem;
-}
-
-.gh-input {
-
-    min-height: 46px;
-
-    border-radius: 10px;
-
-    margin-bottom: 12px;
-
     font-size: 16px;
 }
 
-.gh-btn-submit {
-
-    min-height: 48px;
-
-    border-radius: 10px;
+.gh-search-field #snack-search {
+    padding-left: 38px;
 }
 
-
-/* ========================================
-   알레르기 선택 UI
-======================================== */
-
-.gh-allergy-grid {
-
-    display: grid;
-
-    grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
-    gap: 8px;
-
-    max-height: 270px;
-
-    padding: 4px;
-
-    overflow-y: auto;
+.gh-snack-count {
+    font-size: 12px;
+    color: #999;
+    text-align: right;
+    margin: 6px 0;
 }
 
-.allergy-chip {
-
-    display: flex;
-
-    justify-content: flex-start;
-    align-items: center;
-
-    min-height: 48px;
-
-    padding: 8px;
-
-    gap: 7px;
-
-    background: #FFF9F2;
-
-    color: var(--gh-text);
-
-    border: 1px solid var(--gh-border);
-
-    border-radius: 10px;
-
-    font-size: .82rem;
+/* 추천 결과 */
+.gh-result-name {
+    border: none;
+    background: none;
+    color: var(--gh-primary);
+    font-size: clamp(1.25rem, 4vw, 1.5rem);
+    cursor: pointer;
 }
 
-.allergy-chip.active {
-
-    background: #FFF0EC;
-
-    border: 1.5px solid #E57362;
-
-    color: #BA4333;
+.gh-result-label {
+    font-size: 14px;
+    color: #888;
 }
 
-.allergy-icon {
-
+.gh-result-note {
     display: block;
-
-    width: 30px;
-    height: 30px;
-
-    object-fit: contain;
-
-    flex-shrink: 0;
+    font-size: 11px;
+    font-weight: normal;
+    margin-top: 8px;
 }
 
-.allergy-check {
-
-    display: flex;
-
-    align-items: center;
-    justify-content: center;
-
-    width: 18px;
-    height: 18px;
-
-    margin-left: auto;
-
-    flex-shrink: 0;
-
-    color: #D8513F;
+/* 기타 추가 기능 */
+.gh-section-heading h2 {
+    font-size: 1.1rem;
+    margin-bottom: 8px;
 }
 
-.allergy-check svg {
-
+.gh-field-label {
     display: block;
-
-    width: 18px;
-    height: 18px;
+    font-size: 13px;
+    margin-bottom: 4px;
 }
 
+.gh-auth-switch {
+    text-align: center;
+    font-size: 12px;
+    margin-top: 14px;
+}
 
-/* ========================================
-   모바일
-======================================== */
+.gh-auth-switch button {
+    background: none;
+    border: none;
+    color: var(--gh-primary);
+}
 
-@media (max-width: 600px) {
+.gh-allergy-heading h3 {
+    margin: 10px 0 4px;
+    font-size: 14px;
+}
 
-    .gh-main-container {
-        padding: 16px 12px;
+.gh-allergy-heading p {
+    font-size: 12px;
+    color: #888;
+    margin: 0 0 8px;
+}
+
+.gh-allergy-note {
+    font-size: 11px;
+    color: #998575;
+}
+
+.gh-empty {
+    padding: 25px;
+    text-align: center;
+    color: #999;
+}
+
+/* 모바일 호환 */
+@media (max-width: 480px) {
+    .gh-nav-inner {
+        padding: 0 12px;
     }
 
-    .gh-intro {
-        padding: 12px 0 20px;
+    .gh-logo {
+        font-size: 1.05rem;
+        gap: 5px;
     }
 
-    .gh-hero-cookie {
-        width: 60px;
-        height: 60px;
+    .gh-logo img {
+        width: 26px;
+        height: 26px;
     }
 
-    .gh-hero-section {
-        grid-template-columns: 1fr;
+    .gh-auth-zone {
+        gap: 8px;
     }
 
-    .gh-snack-list {
-        grid-template-columns: 1fr;
-        gap: 7px;
-    }
-
-    .gh-snack-item {
-
-        min-height: 58px;
-
+    .gh-btn-signup {
         padding: 8px 12px;
     }
 
-    .gh-fav-star {
-
-        width: 44px;
-        height: 44px;
-    }
-
-    .gh-modal {
-        padding: 12px;
-    }
-
     .gh-modal-box {
-
-        padding: 18px;
-
-        border-radius: 18px;
+        width: 100%;
     }
 
-    .gh-allergy-grid {
-        max-height: 230px;
+    .gh-input {
+        font-size: 16px;
     }
 
-    .allergy-icon {
-
-        width: 27px;
-        height: 27px;
+    .gh-tab-btn {
+        flex-shrink: 0;
     }
 
-    .allergy-chip {
-
-        font-size: .78rem;
-        gap: 5px;
+    .gh-fav-star {
+        width: 38px;
+        height: 38px;
     }
-}
-
-
-/* 다크 모드 대응 */
-
-body.dark .gh-result-card,
-body.dark .gh-snack-item,
-body.dark .allergy-chip {
-
-    background: var(--gh-card-bg);
-    color: var(--gh-text);
 }
