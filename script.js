@@ -1428,3 +1428,175 @@ if (document.readyState === "loading") {
 
     initImprovedUI();
 }
+
+/* ==========================================
+   HEADER SEARCH
+   기존 검색 기능을 상단 헤더로 이동
+========================================== */
+
+function initHeaderSearch() {
+
+    const input = document.getElementById("snack-search");
+    const count = document.getElementById("snack-count");
+    const nav = document.querySelector(".gh-nav-inner");
+    const auth = document.getElementById("auth-menu");
+
+    if (!input || !nav || !auth) return;
+
+    if (document.getElementById("header-search")) return;
+
+    const oldWrap = input.closest(".gh-search-wrap");
+
+    const searchField = input.closest(".gh-search-field");
+
+    const headerSearch = document.createElement("div");
+
+    headerSearch.id = "header-search";
+    headerSearch.className = "gh-header-search";
+
+    const searchBox = document.createElement("div");
+
+    searchBox.className = "gh-header-search-box";
+
+    /* 기존 검색창 및 이벤트 유지 */
+
+    input.placeholder = "간식 검색";
+
+    /* 기존 검색 아이콘 대신 새 SVG 사용 */
+
+    const icon = document.createElement("span");
+
+    icon.className = "gh-header-search-icon";
+
+    icon.innerHTML = `
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="M16 16L21 21"/>
+        </svg>
+    `;
+
+    searchBox.append(icon, input);
+
+    /* 모바일 검색 버튼 */
+
+    const toggle = document.createElement("button");
+
+    toggle.type = "button";
+    toggle.className = "gh-search-toggle";
+
+    toggle.setAttribute("aria-label", "간식 검색");
+    toggle.setAttribute("aria-expanded", "false");
+
+    toggle.innerHTML = `
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="M16 16L21 21"/>
+        </svg>
+    `;
+
+    headerSearch.append(toggle, searchBox);
+
+    /* 로그인 버튼 왼쪽에 배치 */
+
+    nav.insertBefore(headerSearch, auth);
+
+    /* 기존 검색창 영역 정리 */
+
+    if (searchField) {
+        searchField.remove();
+    }
+
+    if (oldWrap) {
+
+        if (count) {
+            oldWrap.replaceChildren(count);
+        } else {
+            oldWrap.remove();
+        }
+    }
+
+    /* 모바일 검색창 열기 / 닫기 */
+
+    function closeSearch() {
+
+        headerSearch.classList.remove("expanded");
+
+        toggle.setAttribute(
+            "aria-expanded",
+            "false"
+        );
+    }
+
+    toggle.addEventListener("click", () => {
+
+        const expanded =
+            headerSearch.classList.toggle("expanded");
+
+        toggle.setAttribute(
+            "aria-expanded",
+            String(expanded)
+        );
+
+        if (expanded) {
+            input.focus();
+        }
+    });
+
+    /* 엔터를 누르면 검색 결과로 이동 */
+
+    input.addEventListener("keydown", event => {
+
+        if (event.key === "Enter") {
+
+            closeSearch();
+
+            input.blur();
+
+            document
+                .getElementById("snack-list")
+                ?.scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+        }
+
+        if (event.key === "Escape") {
+
+            closeSearch();
+
+            input.blur();
+        }
+    });
+
+    /* 바깥쪽 클릭 시 닫기 */
+
+    document.addEventListener("click", event => {
+
+        if (!headerSearch.contains(event.target)) {
+            closeSearch();
+        }
+    });
+}
+
+
+/* 초기 실행 */
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initHeaderSearch
+    );
+
+} else {
+
+    initHeaderSearch();
+}
