@@ -1183,3 +1183,248 @@ document.addEventListener("DOMContentLoaded", async () => {
         "개 간식"
     );
 });
+
+/* ========================================
+   SVG 아이콘 및 UI 개선
+======================================== */
+
+const UI_ICONS = {
+
+    star: `
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="1.8"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="m12 3 2.8 5.7 6.2.9
+                     -4.5 4.4 1.1 6.2
+                     -5.6-2.9-5.6 2.9
+                     1.1-6.2L3 9.6l6.2-.9Z"/>
+        </svg>
+    `,
+
+    starFilled: `
+        <svg viewBox="0 0 24 24"
+             fill="#FFBD2E"
+             stroke="#E9A514"
+             stroke-width="1.5"
+             stroke-linejoin="round">
+            <path d="m12 3 2.8 5.7 6.2.9
+                     -4.5 4.4 1.1 6.2
+                     -5.6-2.9-5.6 2.9
+                     1.1-6.2L3 9.6l6.2-.9Z"/>
+        </svg>
+    `,
+
+    close: `
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2.5"
+             stroke-linecap="round">
+            <path d="M6 6L18 18M18 6L6 18"/>
+        </svg>
+    `,
+
+    check: `
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2.8"
+             stroke-linecap="round"
+             stroke-linejoin="round">
+            <path d="m5 12 4 4L19 6"/>
+        </svg>
+    `,
+
+    search: `
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round">
+            <circle cx="10.5" cy="10.5" r="6.5"/>
+            <path d="m16 16 5 5"/>
+        </svg>
+    `
+};
+
+
+/* 즐겨찾기 아이콘 변경 */
+
+function refreshFavoriteIcons() {
+
+    document.querySelectorAll(".gh-fav-star")
+        .forEach(button => {
+
+            const selected =
+                button.classList.contains("on");
+
+            button.innerHTML = selected
+                ? UI_ICONS.starFilled
+                : UI_ICONS.star;
+
+        });
+}
+
+
+/* 팝업 닫기 버튼 변경 */
+
+function refreshCloseIcons() {
+
+    document.querySelectorAll(".gh-modal-close")
+        .forEach(button => {
+
+            button.innerHTML = UI_ICONS.close;
+
+            button.setAttribute("aria-label", "닫기");
+
+            button.type = "button";
+
+        });
+}
+
+
+/* 알레르기 체크 표시 변경 */
+
+function refreshCheckIcons() {
+
+    document.querySelectorAll(".allergy-check")
+        .forEach(element => {
+
+            element.innerHTML = UI_ICONS.check;
+
+        });
+}
+
+
+/* 기존 간식 렌더링 기능 유지 */
+
+const originalRenderSnacks = renderSnacks;
+
+renderSnacks = function (...args) {
+
+    const result = originalRenderSnacks.apply(this, args);
+
+    refreshFavoriteIcons();
+
+    return result;
+};
+
+
+/* 기존 알레르기 렌더링 기능 유지 */
+
+const originalRenderSignupAllergies =
+    renderSignupAllergies;
+
+renderSignupAllergies = function (...args) {
+
+    const result =
+        originalRenderSignupAllergies.apply(this, args);
+
+    refreshCheckIcons();
+
+    return result;
+};
+
+
+/* 즐겨찾기 목록 버튼 */
+
+function refreshFavoriteToggle() {
+
+    const button =
+        document.getElementById("fav-toggle-btn");
+
+    if (!button) return;
+
+    const icon = showFavOnly
+        ? UI_ICONS.starFilled
+        : UI_ICONS.star;
+
+    const text = showFavOnly
+        ? "전체 간식 보기"
+        : "즐겨찾기";
+
+    button.innerHTML = `
+        ${icon}
+        <span>${text}</span>
+    `;
+}
+
+
+const originalToggleFavorites = toggleFavorites;
+
+toggleFavorites = function (...args) {
+
+    const result =
+        originalToggleFavorites.apply(this, args);
+
+    refreshFavoriteToggle();
+
+    return result;
+};
+
+
+const originalLogout = logout;
+
+logout = function (...args) {
+
+    const result = originalLogout.apply(this, args);
+
+    refreshFavoriteToggle();
+
+    return result;
+};
+
+
+/* 검색창에 SVG 아이콘 추가 */
+
+function improveSearchUI() {
+
+    const input =
+        document.getElementById("snack-search");
+
+    if (!input) return;
+
+    if (input.parentElement.classList.contains(
+        "gh-search-field"
+    )) return;
+
+    const wrapper = document.createElement("div");
+
+    wrapper.className = "gh-search-field";
+
+    const icon = document.createElement("span");
+
+    icon.className = "gh-search-icon";
+    icon.innerHTML = UI_ICONS.search;
+
+    input.parentNode.insertBefore(wrapper, input);
+
+    wrapper.append(icon, input);
+}
+
+
+/* 초기 실행 */
+
+function initImprovedUI() {
+
+    refreshCloseIcons();
+    refreshFavoriteIcons();
+    refreshCheckIcons();
+    refreshFavoriteToggle();
+    improveSearchUI();
+}
+
+if (document.readyState === "loading") {
+
+    document.addEventListener(
+        "DOMContentLoaded",
+        initImprovedUI
+    );
+
+} else {
+
+    initImprovedUI();
+}
