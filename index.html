@@ -16,9 +16,6 @@
 
   <!-- Supabase v2 -->
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
-  <!-- Google reCAPTCHA -->
-  <script src="https://www.google.com/recaptcha/api.js?render=explicit" async defer></script>
 </head>
 
 <body>
@@ -28,42 +25,28 @@
     <div class="gh-nav-inner">
 
       <div class="gh-logo" onclick="location.reload()">
-        <img
-          src="IMG_8701.png"
-          alt="Snack Chooser 로고"
-          style="width:24px; height:24px;"
-        >
+        <img src="IMG_8701.png" alt="Snack Chooser 로고">
         <span>Snack Chooser</span>
       </div>
 
       <!-- 로그아웃 상태 -->
       <div id="auth-menu" class="gh-auth-zone">
-        <span
-          class="gh-nav-link"
-          onclick="openModal('login')"
-        >로그인</span>
+        <span class="gh-nav-link" onclick="openModal('login')">
+          로그인
+        </span>
 
-        <button
-          class="gh-btn-signup"
-          onclick="openModal('signup')"
-        >회원가입</button>
+        <button class="gh-btn-signup" onclick="openModal('signup')">
+          회원가입
+        </button>
       </div>
 
       <!-- 로그인 상태 -->
-      <div
-        id="user-menu"
-        class="gh-auth-zone"
-        style="display:none;"
-      >
-        <span
-          id="header-user-name"
-          class="gh-user-name"
-        ></span>
+      <div id="user-menu" class="gh-auth-zone" style="display:none;">
+        <span id="header-user-name" class="gh-user-name"></span>
 
-        <span
-          class="gh-nav-link logout"
-          onclick="logout()"
-        >로그아웃</span>
+        <span class="gh-nav-link logout" onclick="logout()">
+          로그아웃
+        </span>
       </div>
 
     </div>
@@ -73,52 +56,37 @@
   <main class="gh-main-container">
 
     <!-- 사용자 설정 -->
-    <section
-      id="user-section"
-      class="gh-card"
-      style="display:none; order:0;"
-    >
+    <section id="user-section" class="gh-card" style="display:none;">
       <h3 class="gh-card-title">My Preferences</h3>
 
-      <p
-        id="welcome-msg"
-        class="gh-welcome-txt"
-      ></p>
+      <p id="welcome-msg" class="gh-welcome-txt"></p>
 
       <div class="gh-allergy-group">
-        <label class="gh-label">
-          🚫 나의 알레르기 설정
-        </label>
-
-        <div
-          id="allergy-list"
-          class="gh-chips"
-        ></div>
+        <label class="gh-label">🚫 나의 알레르기 설정</label>
+        <div id="allergy-list" class="gh-chips"></div>
       </div>
     </section>
 
     <!-- 메인 버튼 -->
     <section class="gh-hero-section">
 
-      <button
-        class="gh-btn-main"
-        onclick="pickRandom()"
-      >
+      <button class="gh-btn-main" onclick="pickRandom()">
         🎲 오늘의 간식 랜덤 뽑기
       </button>
 
-      <button
-        id="fav-toggle-btn"
-        class="gh-btn-outline"
-        onclick="toggleFavorites()"
-      >
+      <button id="fav-toggle-btn"
+              class="gh-btn-outline"
+              onclick="toggleFavorites()">
         ⭐ 즐겨찾기 목록만 보기
       </button>
 
     </section>
 
     <!-- 추천 결과 -->
-    <div id="result" class="gh-result-card">
+    <div id="result"
+         class="gh-result-card"
+         role="status"
+         aria-live="polite">
       어떤 간식을 먹을까요?
     </div>
 
@@ -126,38 +94,31 @@
     <nav class="gh-tabs">
       <div class="gh-tab-list">
 
-        <button
-          class="gh-tab-btn active"
-          onclick="setCategory('all', event)"
-        >전체</button>
+        <button class="gh-tab-btn active"
+                onclick="setCategory('all', event)">전체</button>
 
-        <button
-          class="gh-tab-btn"
-          onclick="setCategory('snack', event)"
-        >과자</button>
+        <button class="gh-tab-btn"
+                onclick="setCategory('snack', event)">과자</button>
 
-        <button
-          class="gh-tab-btn"
-          onclick="setCategory('icecream', event)"
-        >아이스크림</button>
+        <button class="gh-tab-btn"
+                onclick="setCategory('icecream', event)">아이스크림</button>
 
-        <button
-          class="gh-tab-btn"
-          onclick="setCategory('tradition', event)"
-        >전통</button>
+        <button class="gh-tab-btn"
+                onclick="setCategory('tradition', event)">전통</button>
 
-        <button
-          class="gh-tab-btn"
-          onclick="setCategory('candy', event)"
-        >사탕&amp;젤리</button>
+        <button class="gh-tab-btn"
+                onclick="setCategory('candy', event)">사탕&amp;젤리</button>
 
-        <button
-          class="gh-tab-btn"
-          onclick="setCategory('drink', event)"
-        >음료</button>
+        <button class="gh-tab-btn"
+                onclick="setCategory('drink', event)">음료</button>
 
       </div>
     </nav>
+
+    <p class="gh-allergy-note">
+      알레르기 정보는 참고용이며 누락될 수 있습니다.
+      제품 포장과 제조사 정보를 반드시 확인하세요.
+    </p>
 
     <!-- 간식 목록 -->
     <ul id="snack-list" class="gh-snack-list"></ul>
@@ -169,90 +130,61 @@
     <div class="gh-modal-box">
 
       <div class="gh-modal-head">
-
         <h2 id="modal-title">로그인</h2>
 
-        <button
-          class="gh-modal-close"
-          onclick="closeModal()"
-          aria-label="닫기"
-        >&times;</button>
-
+        <button class="gh-modal-close"
+                onclick="closeModal()"
+                aria-label="닫기">&times;</button>
       </div>
 
       <!-- 로그인 -->
       <div id="login-form">
 
-        <input
-          type="text"
-          id="login-name"
-          class="gh-input"
-          placeholder="이름"
-          autocomplete="username"
-        >
+        <input type="text"
+               id="login-name"
+               class="gh-input"
+               placeholder="이름"
+               autocomplete="username">
 
-        <input
-          type="password"
-          id="login-pw"
-          class="gh-input"
-          placeholder="비밀번호"
-          autocomplete="current-password"
-        >
+        <input type="password"
+               id="login-pw"
+               class="gh-input"
+               placeholder="비밀번호"
+               autocomplete="current-password">
 
-        <!-- 로그인 reCAPTCHA -->
-        <div class="captcha-wrap">
-          <div id="recaptcha-login"></div>
-        </div>
-
-        <button
-          class="gh-btn-submit"
-          onclick="handleLogin()"
-        >로그인</button>
+        <button class="gh-btn-submit" onclick="handleLogin()">
+          로그인
+        </button>
 
       </div>
 
       <!-- 회원가입 -->
       <div id="signup-form" style="display:none;">
 
-        <input
-          type="text"
-          id="signup-name"
-          class="gh-input"
-          placeholder="이름"
-          autocomplete="username"
-        >
+        <input type="text"
+               id="signup-name"
+               class="gh-input"
+               placeholder="이름"
+               autocomplete="username">
 
-        <input
-          type="password"
-          id="signup-pw"
-          class="gh-input"
-          placeholder="비밀번호"
-          autocomplete="new-password"
-        >
+        <input type="password"
+               id="signup-pw"
+               class="gh-input"
+               placeholder="비밀번호"
+               autocomplete="new-password">
 
         <p style="font-size:0.85rem; margin:8px 0 4px;">
           🚫 알레르기 선택
         </p>
 
-        <div
-          id="signup-allergy-list"
-          class="gh-chips"
-          style="
-            max-height:120px;
-            overflow-y:auto;
-            margin:15px 0;
-          "
-        ></div>
-
-        <!-- 회원가입 reCAPTCHA -->
-        <div class="captcha-wrap">
-          <div id="recaptcha-signup"></div>
+        <div id="signup-allergy-list"
+             class="gh-chips"
+             style="max-height:150px; overflow-y:auto; margin:15px 0;">
         </div>
 
-        <button
-          class="gh-btn-submit"
-          onclick="handleSignup()"
-        >가입 완료</button>
+        <button class="gh-btn-submit" onclick="handleSignup()">
+          가입 완료
+        </button>
 
       </div>
 
@@ -264,26 +196,15 @@
     <div class="gh-modal-box">
 
       <div class="gh-modal-head">
-
         <h2 id="detail-snack-name">간식 이름</h2>
 
-        <button
-          class="gh-modal-close"
-          onclick="closeSnackModal()"
-          aria-label="닫기"
-        >&times;</button>
-
+        <button class="gh-modal-close"
+                onclick="closeSnackModal()"
+                aria-label="닫기">&times;</button>
       </div>
 
-      <!-- 기존 두 코드의 ID 호환 -->
-      <div
-        id="detail-snack-allergies"
-        class="snack-detail-info"
-      >
-        <p
-          id="snack-detail-allergies"
-          style="margin:10px 0; font-size:14px;"
-        ></p>
+      <div id="detail-snack-allergies"
+           class="snack-detail-info">
       </div>
 
     </div>
