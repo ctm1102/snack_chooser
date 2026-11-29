@@ -1281,3 +1281,151 @@ body {
         font-size: 17px;
     }
 }
+
+/* =====================================
+   Geekble Font Readability Fix
+===================================== */
+
+body,
+body * {
+    font-weight: 400 !important;
+    font-synthesis: none !important;
+    text-shadow: none !important;
+    font-smooth: auto;
+}
+
+html {
+    font-size: 17px;
+}
+
+body {
+    line-height: 1.7;
+    letter-spacing: 0.8px;
+}
+
+/* 로고 */
+.gh-logo {
+    font-size: 24px;
+    letter-spacing: 0.5px;
+}
+
+/* 로그인 및 회원가입 */
+.gh-nav-link,
+.gh-btn-signup,
+.gh-user-name {
+    font-size: 16px;
+    letter-spacing: 0.8px;
+}
+
+/* 간식 이름 */
+.gh-snack-name {
+    font-size: 18px !important;
+    letter-spacing: 1px;
+    line-height: 1.7;
+}
+
+/* 글자 획 미세 조정 */
+.gh-snack-name,
+.gh-tab-btn,
+.gh-card-title,
+.gh-welcome-txt,
+.gh-result-name,
+.gh-section-heading h2 {
+    -webkit-text-stroke: 0.25px transparent;
+    background-clip: text;
+    -webkit-background-clip: text;
+}
+
+/* 카테고리 */
+.gh-tab-btn {
+    font-size: 16px;
+    letter-spacing: 0.7px;
+}
+
+.gh-tab-list {
+    gap: 20px;
+}
+
+/* 메인 버튼 */
+.gh-btn-main {
+    font-size: 20px;
+    letter-spacing: 1.2px;
+}
+
+.gh-btn-outline {
+    font-size: 17px;
+    letter-spacing: 1px;
+}
+
+/* 추천 결과 */
+.gh-result-card {
+    font-size: 20px;
+    letter-spacing: 1px;
+}
+
+.gh-result-name {
+    font-size: 28px;
+    letter-spacing: 1.2px;
+}
+
+.gh-result-label {
+    font-size: 16px;
+}
+
+/* 사용자 설정 */
+.gh-card-title {
+    font-size: 19px;
+}
+
+.gh-welcome-txt,
+.gh-label,
+#allergy-list {
+    font-size: 16px;
+    letter-spacing: 0.7px;
+}
+
+/* 안내 문구 */
+.gh-allergy-note,
+.gh-result-note,
+.gh-snack-count,
+.gh-snack-tag {
+    font-size: 14px !important;
+    letter-spacing: 0.5px;
+    line-height: 1.7;
+    color: #70533B;
+}
+
+/* 검색 및 입력창 */
+.gh-input,
+.gh-header-search #snack-search {
+    font-size: 16px;
+    letter-spacing: 0.7px;
+}
+
+/* 모바일 */
+@media (max-width: 650px) {
+    .gh-logo {
+        font-size: 18px;
+    }
+
+    .gh-snack-name {
+        font-size: 17px !important;
+    }
+
+    .gh-tab-btn {
+        font-size: 15px;
+    }
+
+    .gh-result-name {
+        font-size: 25px;
+    }
+
+    .gh-nav-link,
+    .gh-btn-signup {
+        font-size: 13px;
+    }
+
+    .gh-btn-main {
+        font-size: 18px;
+    }
+}
