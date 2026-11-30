@@ -93,7 +93,7 @@ body.modal-open { overflow: hidden; }
 .gh-allergy-heading p { font-size: 12px; color: #888; margin: 0 0 8px; }
 .gh-allergy-note { font-size: 11px; color: #998575; }
 .gh-empty { padding: 25px; text-align: center; color: #999; }
-@media (max-width: 480px) {
+
 
 /* 상단 검색창 복구 */
 .gh-nav-inner {
@@ -221,49 +221,15 @@ body {
     }
 }
 
-@media (min-width: 651px) {
-    .gh-nav-inner {
-        display: flex;
-        align-items: center;
-        gap: 14px;
-    }
 
-    #header-search {
-        position: relative;
-        width: 220px;
-        margin-left: auto;
-    }
-
-    #header-search .gh-search-toggle {
-        display: none !important;
-    }
-
-    #header-search .gh-header-search-box {
-        position: relative;
-        display: flex !important;
-        align-items: center;
-        width: 100%;
-    }
-
-    .gh-header-search-icon {
-        position: absolute;
-        left: 12px;
-        top: 50%;
-        transform: translateY(-50%);
-        pointer-events: none;
-    }
-
-    #header-search svg {
-        display: block;
-        width: 18px !important;
-        height: 18px !important;
-    }
-
-    #header-search #snack-search {
-        width: 100%;
-        height: 38px;
-        margin: 0;
-        padding: 8px 12px 8px 36px;
-        border-radius: 50px;
-    }
-}
+/* Responsive layout and readable type */
+body,button,input,textarea,select { font-family: 'GeekbleMalrangiche', 'Malgun Gothic', 'Segoe UI Emoji', sans-serif; font-weight:400; font-synthesis:none; }
+body * {font-weight:400 !important; font-synthesis:none !important; text-shadow:none !important;}
+.gh-snack-name {font-size:17px;letter-spacing:.45px;overflow-wrap:anywhere;}
+.gh-tab-btn,.gh-result-card,.gh-nav-link {color:#70533b;}
+.gh-allergy-note,.gh-result-note,.gh-snack-count,.gh-snack-tag {font-size:13px;color:#70533b;line-height:1.65;}
+.gh-logo {white-space:nowrap;flex-shrink:0;}
+.gh-auth-zone {flex-shrink:0;}
+.gh-header-search svg {width:18px;height:18px;}
+.gh-modal-close {flex-shrink:0;}
+@media(max-width:650px){.gh-nav-inner{padding:0 10px;gap:6px}.gh-logo{font-size:16px;gap:5px}.gh-logo img{width:25px;height:25px}.gh-auth-zone{gap:5px}.gh-btn-signup{padding:8px 10px}.gh-nav-link{font-size:13px}.gh-user-name{max-width:80px}.gh-tab-btn{flex-shrink:0}.gh-modal-box{width:100%}.gh-input{font-size:16px}}
