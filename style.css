@@ -95,146 +95,47 @@ body.modal-open { overflow: hidden; }
 .gh-empty { padding: 25px; text-align: center; color: #999; }
 
 
-/* 상단 검색창 복구 */
-.gh-nav-inner {
-    position: relative;
-    gap: 12px;
+
+/* Theme and glass surfaces */
+:root{color-scheme:light;--gh-text:#493020;--gh-primary:#b85b16;--muted:#70533b;--glass:rgba(255,255,255,.72);--glass-edge:rgba(255,255,255,.92);--glass-shine:rgba(255,255,255,.94);--glass-shadow:rgba(108,64,25,.10);--canvas:radial-gradient(ellipse at 12% 12%,#fffdf7,transparent 60%),radial-gradient(ellipse at 85% 35%,#f5d8b8,transparent 65%),#fff0de;--danger:#b91c1c}
+body.dark{color-scheme:dark;--gh-bg:#241b18;--gh-card-bg:#332822;--gh-text:#f8eee5;--gh-primary:#ffb675;--gh-border:#715746;--muted:#ddc4b1;--glass:rgba(58,43,36,.76);--glass-edge:rgba(255,218,188,.20);--glass-shine:rgba(255,230,210,.13);--glass-shadow:rgba(0,0,0,.24);--canvas:radial-gradient(ellipse at 10% 10%,#493022,transparent 60%),radial-gradient(ellipse at 85% 35%,#352821,transparent 65%),#1c1715;--danger:#ff9999}
+body{background:var(--canvas);background-attachment:fixed;letter-spacing:.35px}
+body,body *{font-weight:400!important;font-synthesis:none!important;text-shadow:none!important}
+button,input,select{color:var(--gh-text)}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gh-primary);outline-offset:3px}
+.gh-header,.gh-card,.gh-modal-box,.gh-popover,.gh-result-card,.gh-btn-outline,.gh-search-toggle,.gh-theme-button,.gh-account-trigger,.gh-header-search #snack-search{background:var(--glass);border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-shine),0 4px 18px var(--glass-shadow);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%)}
+.gh-header{border-radius:0;box-shadow:0 3px 16px var(--glass-shadow)}
+.gh-nav-inner{position:relative;max-width:none;gap:12px;padding:0 clamp(18px,3vw,48px)}
+.gh-logo{white-space:nowrap;flex-shrink:0}
+.gh-auth-zone{flex-shrink:0}
+.gh-header-search{position:relative;margin-left:auto;width:220px;min-width:0}
+.gh-header-search-box{position:relative;display:flex;align-items:center}
+.gh-header-search-icon{position:absolute;left:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted)}
+.gh-header-search svg{display:block;width:18px;height:18px;flex-shrink:0}
+.gh-header-search #snack-search{width:100%;height:38px;margin:0;padding:8px 12px 8px 36px;border-radius:50px;font-size:15px}
+.gh-search-toggle{display:none}
+.gh-snack-item{background:linear-gradient(135deg,var(--glass-shine),var(--glass));border:1px solid var(--glass-edge);box-shadow:inset 0 1px 0 var(--glass-shine),0 3px 10px var(--glass-shadow);content-visibility:auto;contain-intrinsic-size:auto 60px}
+.gh-result-card{border:2px dashed var(--gh-primary);color:var(--muted)}
+.gh-snack-name{font-size:17px;letter-spacing:.45px;overflow-wrap:anywhere}
+.gh-tab-btn,.gh-nav-link,.gh-allergy-note,.gh-result-note,.gh-snack-count,.gh-snack-tag,.gh-result-label,.gh-allergy-heading p,.gh-empty{color:var(--muted)}
+.gh-allergy-note,.gh-result-note,.gh-snack-count,.gh-snack-tag{font-size:13px;line-height:1.65}
+.gh-btn-main,.gh-btn-signup,.gh-btn-submit{background:linear-gradient(165deg,#e79446,#b7550e);color:#fff;box-shadow:inset 0 1px 1px #ffffff70,0 3px 10px #9a4a2133}
+.gh-btn-outline:hover{background:var(--gh-card-bg)}
+.gh-modal-close{flex-shrink:0;color:var(--muted)}
+.gh-theme-wrap,.gh-account-wrap{position:relative}
+.gh-theme-button,.gh-account-trigger{display:flex;align-items:center;justify-content:center;gap:7px;border-radius:50px;padding:6px 10px;min-height:36px;cursor:pointer;color:var(--gh-text)}
+.gh-theme-button{width:36px;padding:6px}
+.gh-theme-button svg,.gh-account-trigger svg{width:18px;height:18px;flex:none}
+.gh-popover{position:absolute;top:calc(100% + 12px);right:0;width:210px;border-radius:18px;padding:8px;z-index:1100;color:var(--gh-text)}
+.gh-popover[hidden]{display:none}
+.gh-popover button{display:block;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:10px 12px;cursor:pointer;font-size:14px}
+.gh-popover button:hover,.gh-popover button[aria-pressed=true]{background:var(--gh-card-bg)}
+.gh-popover .gh-danger{color:var(--danger)}
+.gh-popover hr{border:0;border-top:1px solid var(--gh-border)}
+.gh-avatar{width:30px;height:30px;border-radius:50%;object-fit:cover;background:var(--gh-bg);flex:none}
+.gh-account-trigger .gh-user-name{max-width:110px}
+@media(max-width:650px){
+.gh-nav-inner{padding:0 8px;gap:5px}.gh-logo{font-size:15px;gap:4px}.gh-logo img{width:24px;height:24px}.gh-auth-zone{gap:4px}.gh-btn-signup{padding:8px 9px}.gh-nav-link{font-size:13px}.gh-tab-btn{flex-shrink:0}.gh-modal-box{width:100%}.gh-input{font-size:16px}.gh-header-search{width:auto;position:static}.gh-search-toggle{display:grid;place-items:center;width:34px;height:34px;border-radius:50%;padding:5px;cursor:pointer}.gh-header-search-box{display:none;position:absolute;top:calc(100% + 8px);left:8px;right:8px;padding:8px;background:var(--gh-card-bg);border-radius:16px;box-shadow:0 4px 16px var(--glass-shadow)}.gh-header-search.expanded .gh-header-search-box{display:flex}.gh-header-search-icon{left:20px}.gh-theme-button{width:32px;min-height:32px}.gh-account-trigger .gh-user-name{max-width:65px}
 }
-
-.gh-header-search {
-    position: relative;
-    margin-left: auto;
-    width: 220px;
-    min-width: 0;
-}
-
-.gh-header-search-box {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.gh-header-search-icon {
-    position: absolute;
-    left: 12px;
-    top: 50%;
-    transform: translateY(-50%);
-    pointer-events: none;
-}
-
-/* 거대 돋보기 방지 */
-.gh-header-search svg {
-    display: block;
-    width: 18px !important;
-    height: 18px !important;
-    flex-shrink: 0;
-}
-
-.gh-header-search #snack-search {
-    width: 100%;
-    height: 38px;
-    margin: 0;
-    padding: 8px 12px 8px 38px;
-    border-radius: 50px;
-    background: rgba(255,255,255,.75);
-    font-size: 15px;
-}
-
-.gh-search-toggle {
-    display: none;
-}
-
-/* 볼드체 제거 */
-body, body * {
-    font-weight: 400 !important;
-    font-synthesis: none !important;
-    text-shadow: none !important;
-}
-
-/* Liquid Glass 복구 */
-body {
-    background: linear-gradient(135deg, #FFF8EE, #F6E4CE, #FFF8EE);
-    background-attachment: fixed;
-}
-
-.gh-header,
-.gh-card,
-.gh-modal-box {
-    background: rgba(255,255,255,.75);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
-    border-color: rgba(255,255,255,.9);
-}
-
-.gh-snack-item {
-    background: rgba(255,255,255,.8);
-    border-color: rgba(255,255,255,.95);
-}
-
-.gh-btn-main,
-.gh-btn-signup,
-.gh-btn-submit {
-    background: linear-gradient(180deg, #F3A258, #D97720);
-}
-
-/* 모바일 검색창 */
-@media (max-width: 650px) {
-    .gh-nav-inner {
-        gap: 6px;
-    }
-
-    .gh-header-search {
-        width: auto;
-        position: static;
-    }
-
-    .gh-search-toggle {
-        display: grid;
-        place-items: center;
-        width: 34px;
-        height: 34px;
-        border: 1px solid var(--gh-border);
-        border-radius: 50%;
-        background: var(--gh-card-bg);
-        color: var(--gh-text);
-        cursor: pointer;
-    }
-
-    .gh-header-search-box {
-        display: none;
-        position: absolute;
-        top: calc(100% + 8px);
-        left: 12px;
-        right: 12px;
-        padding: 8px;
-        background: var(--gh-card-bg);
-        border-radius: 16px;
-        box-shadow: 0 4px 16px #0002;
-    }
-
-    .gh-header-search.expanded .gh-header-search-box {
-        display: flex;
-    }
-
-    .gh-header-search-icon {
-        left: 20px;
-    }
-}
-
-
-/* Responsive layout and readable type */
-body,button,input,textarea,select { font-family: 'GeekbleMalrangiche', 'Malgun Gothic', 'Segoe UI Emoji', sans-serif; font-weight:400; font-synthesis:none; }
-body * {font-weight:400 !important; font-synthesis:none !important; text-shadow:none !important;}
-.gh-snack-name {font-size:17px;letter-spacing:.45px;overflow-wrap:anywhere;}
-.gh-tab-btn,.gh-result-card,.gh-nav-link {color:#70533b;}
-.gh-allergy-note,.gh-result-note,.gh-snack-count,.gh-snack-tag {font-size:13px;color:#70533b;line-height:1.65;}
-.gh-logo {white-space:nowrap;flex-shrink:0;}
-.gh-auth-zone {flex-shrink:0;}
-.gh-header-search svg {width:18px;height:18px;}
-.gh-modal-close {flex-shrink:0;}
-@media(max-width:650px){.gh-nav-inner{padding:0 10px;gap:6px}.gh-logo{font-size:16px;gap:5px}.gh-logo img{width:25px;height:25px}.gh-auth-zone{gap:5px}.gh-btn-signup{padding:8px 10px}.gh-nav-link{font-size:13px}.gh-user-name{max-width:80px}.gh-tab-btn{flex-shrink:0}.gh-modal-box{width:100%}.gh-input{font-size:16px}}
-
-/* Glass surfaces and full-width desktop navigation */
-.gh-snack-item,.gh-result-card{background:linear-gradient(135deg,rgba(255,255,255,.91),rgba(255,255,255,.55));border:1px solid rgba(255,255,255,.95);box-shadow:inset 0 1px 0 #fff,0 4px 15px rgba(90,62,43,.07);}
-.gh-result-card{border:2px dashed rgba(198,106,28,.65);backdrop-filter:blur(16px) saturate(145%);-webkit-backdrop-filter:blur(16px) saturate(145%);}
-@media(min-width:651px){.gh-nav-inner{max-width:none;padding:0 clamp(20px,3vw,48px);}.gh-header-search{margin-left:auto;}}
+@media(max-width:380px){.gh-logo span{font-size:12px}.gh-logo img{width:21px;height:21px}.gh-account-trigger .gh-user-name{display:none}}
+@media(prefers-reduced-transparency:reduce){.gh-header,.gh-card,.gh-modal-box,.gh-popover,.gh-result-card,.gh-snack-item,.gh-btn-outline,.gh-theme-button,.gh-account-trigger,.gh-search-toggle,.gh-header-search #snack-search{background:var(--gh-card-bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
