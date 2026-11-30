@@ -734,9 +734,96 @@ function initModalEvents() {
     });
 }
 
+/* Theme preference */
+function initTheme() {
+    const nav = document.querySelector(".gh-nav-inner");
+    const auth = $("auth-menu");
+    if (!nav || !auth) return;
+    const media = matchMedia("(prefers-color-scheme: dark)");
+    let mode = "light";
+    try {
+        const saved = localStorage.getItem("snackTheme");
+        if (["light","dark","system"].includes(saved)) mode = saved;
+    } catch {}
+    const wrap = makeElement("div","gh-theme-wrap");
+    const trigger = makeElement("button","gh-theme-button");
+    trigger.type = "button";
+    trigger.setAttribute("aria-label","화면 테마");
+    trigger.setAttribute("aria-expanded","false");
+    const menu = makeElement("div","gh-popover");
+    menu.hidden = true;
+    const icons = {
+        light: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>',
+        dark: '<path d="M20 15A9 9 0 0 1 9 4a9 9 0 1 0 11 11Z"/>',
+        system: '<rect x="3" y="4" width="18" height="13" rx="2"/><path d="M12 17v4m-4 0h8"/>'
+    };
+    const buttons = {};
+    function close() { menu.hidden = true; trigger.setAttribute("aria-expanded","false"); }
+    function apply() {
+        document.body.classList.toggle("dark",mode === "dark" || (mode === "system" && media.matches));
+        trigger.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">'+icons[mode]+'</svg>';
+        Object.entries(buttons).forEach(([key,b])=>b.setAttribute("aria-pressed",String(key===mode)));
+    }
+    [["light","라이트"],["dark","다크"],["system","시스템 설정"]].forEach(([key,label])=>{
+        const button = makeElement("button","",label);
+        button.type = "button";
+        button.onclick = () => {
+            mode = key;
+            try { localStorage.setItem("snackTheme",mode); } catch {}
+            apply(); close(); trigger.focus();
+        };
+        buttons[key] = button;
+        menu.append(button);
+    });
+    trigger.onclick = () => { menu.hidden = !menu.hidden; trigger.setAttribute("aria-expanded",String(!menu.hidden)); };
+    document.addEventListener("click",e=>{if(!wrap.contains(e.target))close();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden){close();trigger.focus();}});
+    media.addEventListener("change",()=>{if(mode==="system")apply();});
+    wrap.append(trigger,menu);
+    nav.insertBefore(wrap,auth);
+    apply();
+}
+
+/* Account menu */
+function initAccountMenu() {
+    const host = $("user-menu");
+    const name = $("header-user-name");
+    if (!host || !name) return;
+    const wrap = makeElement("div","gh-account-wrap");
+    const trigger = makeElement("button","gh-account-trigger");
+    trigger.type = "button";
+    trigger.setAttribute("aria-label","계정 메뉴");
+    trigger.setAttribute("aria-expanded","false");
+    const avatar = makeElement("img","gh-avatar");
+    avatar.src = "IMG_8701.png";
+    avatar.alt = "";
+    const arrow = makeElement("span");
+    arrow.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
+    const menu = makeElement("div","gh-popover");
+    menu.hidden = true;
+    function close(){menu.hidden=true;trigger.setAttribute("aria-expanded","false");}
+    function add(label,fn,danger=false){
+        const b=makeElement("button",danger?"gh-danger":"",label);
+        b.type="button";
+        b.onclick=()=>{close();fn();};
+        menu.append(b);
+    }
+    add("계정 정보",()=>{if(currentUser) alert("이름: "+currentUser.name);});
+    menu.append(document.createElement("hr"));
+    add("로그아웃",logout,true);
+    trigger.append(avatar,name,arrow);
+    wrap.append(trigger,menu);
+    host.replaceChildren(wrap);
+    trigger.onclick=()=>{menu.hidden=!menu.hidden;trigger.setAttribute("aria-expanded",String(!menu.hidden));};
+    document.addEventListener("click",e=>{if(!wrap.contains(e.target))close();});
+    document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden){close();trigger.focus();}});
+}
+
 /* Initialize */
 document.addEventListener("DOMContentLoaded", async () => {
     initSearch();
+    initTheme();
+    initAccountMenu();
     initModalEvents();
     refreshFavoriteToggle();
     renderSnacks();
