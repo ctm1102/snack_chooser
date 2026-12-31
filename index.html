@@ -9,7 +9,7 @@
 
     <link rel="icon" type="image/png" href="IMG_8701.png">
     <link rel="apple-touch-icon" href="IMG_8701.png">
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=liquid3">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -69,6 +69,8 @@
             <nav class="gh-tabs">
                 <div class="gh-tab-list">
                     <button class="gh-tab-btn active" onclick="setCategory('all', event)">전체</button>
+                    <button class="gh-tab-btn" onclick="setCategory('popular', event)">⭐ 유명 간식</button>
+                    <button class="gh-tab-btn" onclick="setCategory('foreign', event)">🌎 외국 과자</button>
                     <button class="gh-tab-btn" onclick="setCategory('snack', event)">🍪 과자</button>
                     <button class="gh-tab-btn" onclick="setCategory('icecream', event)">🍦 아이스크림</button>
                     <button class="gh-tab-btn" onclick="setCategory('tradition', event)">🍡 전통</button>
@@ -165,7 +167,8 @@
         </div>
     </div>
 
-    <script src="snackname.js"></script>
-    <script src="script.js"></script>
+    <script src="snackname.js?v=curated3"></script>
+    <script src="script.js?v=curated3"></script>
+    <script src="liquidglass.js?v=3"></script>
 </body>
 </html>

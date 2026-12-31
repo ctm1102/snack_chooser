@@ -25,6 +25,9 @@ function getSnacks() {
         Array.isArray(snackNames) ? snackNames : [];
 }
 
+function canonicalSnackName(name) {
+    return typeof snackAliases !== "undefined" && Object.prototype.hasOwnProperty.call(snackAliases,name) ? snackAliases[name] : name;
+}
 function getAllergyTypes() {
     return typeof allergyTypes !== "undefined" &&
         Array.isArray(allergyTypes) ? allergyTypes : [];
@@ -437,7 +440,7 @@ function getFilteredSnacks() {
 
     const favorites = new Set(
         Array.isArray(currentUser?.favorites)
-            ? currentUser.favorites : []
+            ? currentUser.favorites.map(canonicalSnackName) : []
     );
 
     return getSnacks().filter(snack => {
@@ -451,8 +454,9 @@ function getFilteredSnacks() {
                 return false;
         }
 
-        if (currentCategory !== "all" &&
-            snack.cat !== currentCategory) return false;
+        if (currentCategory === "popular") {
+            if (!snack.popular) return false;
+        } else if (currentCategory !== "all" && snack.cat !== currentCategory) return false;
 
         if (showFavOnly && !favorites.has(snack.name))
             return false;
@@ -501,7 +505,7 @@ function renderSnacks() {
 
     const favorites = new Set(
         Array.isArray(currentUser?.favorites)
-            ? currentUser.favorites : []
+            ? currentUser.favorites.map(canonicalSnackName) : []
     );
 
     filtered.forEach(snack => {
@@ -603,8 +607,8 @@ async function addFavorite(name) {
     const previous = Array.isArray(user.favorites)
         ? [...user.favorites] : [];
 
-    user.favorites = previous.includes(name)
-        ? previous.filter(item => item !== name)
+    user.favorites = previous.some(item => canonicalSnackName(item) === name)
+        ? previous.filter(item => canonicalSnackName(item) !== name)
         : [...previous, name];
 
     renderSnacks();

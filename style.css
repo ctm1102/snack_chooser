@@ -327,3 +327,36 @@ body.dark .gh-fav-star.on { color: #ffcc54; }
   .gh-btn-main:hover,.gh-btn-signup:hover,.gh-btn-submit:hover,.gh-btn-outline:hover,.gh-theme-button:hover,.gh-account-trigger:hover,.gh-search-toggle:hover,.gh-snack-item:hover,.gh-fav-star:hover,
   .gh-btn-main:active,.gh-btn-signup:active,.gh-btn-submit:active,.gh-btn-outline:active,.gh-tab-btn:active,.gh-theme-button:active,.gh-account-trigger:active,.gh-search-toggle:active,.gh-fav-star:active { transform: none; }
 }
+
+
+/* GPU optical canvas — view-sized, with responsive native interface. */
+body{position:relative;isolation:isolate;min-width:0}
+#liquid-optics{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;opacity:0}
+body.liquid-live #liquid-optics{opacity:1}
+body.liquid-live{--optic-fill:rgba(255,249,237,.19);--optic-card:rgba(255,250,242,.28);--optic-nav:rgba(255,247,237,.61);--optic-action:rgba(156,54,10,.84)}
+body.dark.liquid-live{--optic-fill:rgba(29,21,20,.26);--optic-card:rgba(31,23,22,.36);--optic-nav:rgba(34,25,23,.72);--optic-action:rgba(141,53,15,.85)}
+body.liquid-live .gh-card,body.liquid-live .gh-result-card,body.liquid-live .gh-tabs,body.liquid-live .gh-btn-outline,body.liquid-live .gh-snack-item{
+background:linear-gradient(155deg,rgba(255,255,255,.12),transparent 45%),var(--optic-fill);backdrop-filter:none;-webkit-backdrop-filter:none;border-color:var(--lg-edge);box-shadow:var(--lg-bevel),0 7px 22px var(--lg-shade)}
+body.liquid-live .gh-header{background:var(--optic-nav);backdrop-filter:blur(5px) saturate(150%);-webkit-backdrop-filter:blur(5px) saturate(150%)}
+body.liquid-live .gh-snack-item{background:var(--optic-card)}
+body.liquid-live .gh-result-card::before{background:none;box-shadow:none}
+body.liquid-live .gh-btn-main{background:linear-gradient(165deg,rgba(255,255,255,.22),transparent 60%),var(--optic-action);color:#fff}
+.gh-main-container{width:min(100%,1180px);max-width:none;padding-inline:clamp(14px,4vw,36px)}
+.gh-hero-section{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr);align-items:stretch}
+.gh-btn-main,.gh-btn-outline{min-width:0}
+.gh-tab-list{min-width:100%;width:max-content}
+.gh-tabs{max-width:100%}
+.gh-snack-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:13px}
+.gh-snack-item{min-width:0;content-visibility:visible;contain-intrinsic-size:none}
+.gh-empty{grid-column:1/-1}
+.gh-snack-name{overflow-wrap:anywhere}
+.gh-header-search{flex:0 1 260px}
+.gh-tab-btn{touch-action:manipulation}
+@media(max-width:650px){
+.gh-main-container{padding-inline:14px}
+.gh-header-search{flex:0 0 auto}
+.gh-hero-section{grid-template-columns:1fr}
+.gh-snack-list{grid-template-columns:1fr;gap:10px}
+}
+@media(max-width:350px){.gh-logo span{max-width:65px;white-space:normal;line-height:1.2}.gh-nav-inner{gap:3px}.gh-btn-signup{padding-inline:6px}}
+@media(prefers-reduced-transparency:reduce){#liquid-optics{display:none}}
