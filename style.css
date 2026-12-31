@@ -139,3 +139,191 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
 }
 @media(max-width:380px){.gh-logo span{font-size:12px}.gh-logo img{width:21px;height:21px}.gh-account-trigger .gh-user-name{display:none}}
 @media(prefers-reduced-transparency:reduce){.gh-header,.gh-card,.gh-modal-box,.gh-popover,.gh-result-card,.gh-snack-item,.gh-btn-outline,.gh-theme-button,.gh-account-trigger,.gh-search-toggle,.gh-header-search #snack-search{background:var(--gh-card-bg);backdrop-filter:none;-webkit-backdrop-filter:none}}
+
+
+/* Liquid Glass — layered highlights, translucent material and responsive controls. */
+:root {
+  --lg-solid: #fff5e8;
+  --lg-glass: rgba(255,250,242,.56);
+  --lg-raised: rgba(255,250,244,.79);
+  --lg-edge: rgba(255,255,255,.89);
+  --lg-light: rgba(255,255,255,.97);
+  --lg-rim: rgba(255,255,255,.34);
+  --lg-shade: rgba(140,77,33,.13);
+  --lg-accent: #a7440a;
+  --lg-action-top: #c66a25;
+  --lg-action-bottom: #963b0b;
+  --lg-canvas: radial-gradient(ellipse at 10% 5%,#fffdf7 0%,transparent 48%),
+    radial-gradient(ellipse at 92% 15%,#ffc99e 0%,transparent 52%),
+    radial-gradient(ellipse at 15% 80%,#ffe0a6 0%,transparent 52%),
+    radial-gradient(ellipse at 92% 78%,#f7c4be 0%,transparent 48%),#fff0dc;
+  --lg-depth: 0 10px 28px var(--lg-shade),0 2px 6px var(--lg-shade);
+  --lg-bevel: inset 0 1.5px 1px var(--lg-light),inset 0 -1.5px 1px var(--lg-rim);
+}
+body.dark {
+  --lg-solid: #342822;
+  --lg-glass: rgba(48,35,30,.61);
+  --lg-raised: rgba(49,37,32,.90);
+  --lg-edge: rgba(255,226,204,.23);
+  --lg-light: rgba(255,235,217,.33);
+  --lg-rim: rgba(255,211,178,.10);
+  --lg-shade: rgba(0,0,0,.35);
+  --lg-accent: #ffc18c;
+  --lg-action-top: #bd6528;
+  --lg-action-bottom: #943b0c;
+  --lg-canvas: radial-gradient(ellipse at 90% 10%,#6a3e2b 0%,transparent 55%),
+    radial-gradient(ellipse at 10% 75%,#563923 0%,transparent 52%),
+    radial-gradient(ellipse at 95% 84%,#4d2935 0%,transparent 50%),#201916;
+}
+body {
+  min-height: 100vh;
+  background: var(--lg-canvas);
+  background-attachment: fixed;
+}
+.gh-main-container { max-width: 760px; padding: 0 clamp(14px,4vw,28px); margin: 28px auto; }
+.gh-header,.gh-card,.gh-result-card,.gh-modal-box,.gh-popover,.gh-tabs,
+.gh-btn-outline,.gh-theme-button,.gh-account-trigger,.gh-search-toggle,
+.gh-header-search #snack-search,.gh-header-search-box,.gh-input,
+.gh-snack-item,.gh-chip,.allergy-chip {
+  background: var(--lg-solid);
+  border: 1px solid var(--lg-edge);
+  box-shadow: var(--lg-bevel),var(--lg-depth);
+}
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .gh-header,.gh-card,.gh-result-card,.gh-modal-box,.gh-popover,.gh-tabs,
+  .gh-btn-outline,.gh-theme-button,.gh-account-trigger,.gh-search-toggle,
+  .gh-header-search #snack-search,.gh-header-search-box,.gh-input {
+    background: linear-gradient(155deg,var(--lg-rim),transparent 48%),var(--lg-glass);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    backdrop-filter: blur(24px) saturate(180%);
+  }
+  /* Avoid expensive separate backdrop layers on long snack lists. */
+  .gh-snack-item,.gh-chip,.allergy-chip {
+    background: linear-gradient(155deg,var(--lg-rim),transparent 42%),var(--lg-glass);
+  }
+}
+.gh-header {
+  top: max(10px,env(safe-area-inset-top));
+  width: calc(100% - 28px);
+  max-width: 1200px;
+  height: 66px;
+  margin: 10px auto 0;
+  border-radius: 36px;
+  box-shadow: var(--lg-bevel),0 12px 35px var(--lg-shade);
+}
+.gh-nav-inner { padding: 0 clamp(12px,2.6vw,28px); border-radius: inherit; }
+.gh-logo { color: var(--lg-accent); }
+.gh-nav-link { border-radius: 22px; padding: 8px 12px; color: var(--gh-text); }
+.gh-card,.gh-result-card { border-radius: 30px; }
+.gh-card { padding: 24px; }
+.gh-hero-section { gap: 14px; margin-bottom: 22px; }
+.gh-btn-main,.gh-btn-signup,.gh-btn-submit {
+  background: radial-gradient(ellipse at 50% -15%,rgba(255,255,255,.42),transparent 68%),
+    linear-gradient(165deg,var(--lg-action-top),var(--lg-action-bottom));
+  color: #fff;
+  border: 1px solid rgba(255,255,255,.38);
+  border-radius: 999px;
+  box-shadow: inset 0 1.5px 1px rgba(255,255,255,.65), inset 0 -2px 2px rgba(80,24,0,.18),0 8px 20px var(--lg-shade);
+}
+.gh-btn-main { min-height: 60px; font-size: 1.12rem; }
+.gh-btn-outline { min-height: 46px; border-radius: 999px; color: var(--lg-accent); }
+.gh-btn-outline:hover { background: var(--lg-raised); }
+.gh-btn-submit { min-height: 46px; }
+.gh-btn-submit:hover { background: radial-gradient(ellipse at 50% 0%,#ffffff55,transparent 72%),linear-gradient(165deg,var(--lg-action-top),var(--lg-action-bottom)); }
+.gh-result-card {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  padding: clamp(34px,6vw,48px) 20px;
+  border: 1px solid var(--lg-edge);
+  margin: 22px 0 34px;
+  color: var(--gh-text);
+}
+.gh-result-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(ellipse at 10% 0%,var(--lg-rim) 0%,transparent 52%),
+    radial-gradient(ellipse at 90% 100%,rgba(241,157,73,.16),transparent 58%);
+  box-shadow: inset 0 0 18px var(--lg-rim);
+}
+.gh-result-name { color: var(--lg-accent); }
+.gh-tabs { border-radius: 25px; padding: 5px; margin: 12px 0 16px; scrollbar-width: none; }
+.gh-tabs::-webkit-scrollbar { display: none; }
+.gh-tab-list { gap: 4px; width: max-content; min-width: 100%; align-items: center; }
+.gh-tab-btn {
+  border: 1px solid transparent;
+  border-radius: 999px;
+  min-height: 40px;
+  padding: 8px 16px;
+  color: var(--gh-text);
+  flex: 1 0 auto;
+}
+.gh-tab-btn.active {
+  color: var(--lg-accent);
+  border-color: var(--lg-edge);
+  background: var(--lg-raised);
+  box-shadow: var(--lg-bevel),0 3px 8px var(--lg-shade);
+}
+.gh-snack-list { gap: 12px; }
+.gh-snack-item { border-radius: 22px; padding: 14px 18px; min-height: 64px; box-shadow: var(--lg-bevel),0 4px 12px var(--lg-shade); }
+.gh-snack-name { min-height: 32px; }
+.gh-fav-star { border-radius: 50%; width: 40px; height: 40px; color: var(--muted); }
+.gh-fav-star.on { color: #ad6800; }
+body.dark .gh-fav-star.on { color: #ffcc54; }
+.gh-modal { background: rgba(36,22,17,.34); -webkit-backdrop-filter: blur(9px); backdrop-filter: blur(9px); }
+.gh-modal-box { border-radius: 32px; padding: 24px; max-width: 400px; background: var(--lg-raised); max-height: 88vh; max-height: 88dvh; }
+.gh-modal-close { border-radius: 50%; background: var(--lg-glass); box-shadow: var(--lg-bevel); width: 36px; height: 36px; }
+.gh-input { border-radius: 18px; padding: 13px 14px; font-size: 16px; box-shadow: inset 0 1px 4px var(--lg-shade); }
+.gh-input::placeholder { color: var(--muted); opacity: .85; }
+.gh-chip,.allergy-chip { box-shadow: var(--lg-bevel); }
+.gh-chip.active,.allergy-chip.active { background: #b92f2a; color: #fff; border-color: rgba(255,255,255,.5); }
+.gh-theme-button,.gh-account-trigger,.gh-search-toggle { min-height: 40px; }
+.gh-theme-button { width: 40px; }
+.gh-header-search #snack-search { height: 42px; box-shadow: inset 0 1px 4px var(--lg-shade),var(--lg-bevel); }
+.gh-header-search-box { background: transparent; border: 0; box-shadow: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.gh-popover { border-radius: 24px; background: var(--lg-raised); }
+.gh-popover button[aria-pressed=true] { color: var(--lg-accent); background: var(--lg-glass); box-shadow: var(--lg-bevel); }
+.gh-btn-main,.gh-btn-outline,.gh-btn-signup,.gh-btn-submit,.gh-tab-btn,.gh-snack-item,.gh-theme-button,.gh-account-trigger,.gh-search-toggle,.gh-fav-star,.gh-chip {
+  transition: transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,background-color .22s ease,filter .2s ease;
+}
+@media (hover:hover) and (pointer:fine) {
+  .gh-btn-main:hover,.gh-btn-signup:hover,.gh-btn-submit:hover { filter: brightness(1.08); transform: translateY(-2px); }
+  .gh-btn-outline:hover,.gh-theme-button:hover,.gh-account-trigger:hover,.gh-search-toggle:hover,.gh-snack-item:hover { transform: translateY(-2px); box-shadow: var(--lg-bevel),0 10px 24px var(--lg-shade); }
+  .gh-nav-link:hover,.gh-tab-btn:not(.active):hover,.gh-fav-star:hover { background: var(--lg-raised); }
+}
+.gh-btn-main:active,.gh-btn-signup:active,.gh-btn-submit:active,.gh-btn-outline:active,.gh-tab-btn:active,.gh-theme-button:active,.gh-account-trigger:active,.gh-search-toggle:active,.gh-fav-star:active { transform: scale(.96); box-shadow: var(--lg-bevel),0 2px 6px var(--lg-shade); }
+@media(max-width:650px) {
+  .gh-header { width: calc(100% - 12px); height: 58px; top: max(6px,env(safe-area-inset-top)); margin-top: 6px; }
+  .gh-nav-inner { padding: 0 8px; gap: 5px; }
+  .gh-nav-link { padding: 6px 5px; }
+  .gh-theme-button,.gh-search-toggle { width: 34px; min-height: 34px; }
+  .gh-header-search-box { background: var(--lg-raised); border: 1px solid var(--lg-edge); border-radius: 24px; box-shadow: var(--lg-bevel),var(--lg-depth); -webkit-backdrop-filter: blur(24px); backdrop-filter: blur(24px); }
+  .gh-main-container { margin-top: 22px; }
+  .gh-tab-btn { padding: 8px 12px; }
+  .gh-snack-item { padding: 12px 15px; }
+}
+@media(max-width:350px) {
+  .gh-logo span { max-width: 70px; white-space: normal; line-height: 1.15; }
+  .gh-nav-inner { gap: 3px; }
+  .gh-btn-signup { padding: 8px 6px; }
+}
+@media(prefers-reduced-motion:reduce) {
+  .gh-btn-main,.gh-btn-outline,.gh-btn-signup,.gh-btn-submit,.gh-tab-btn,.gh-snack-item,.gh-theme-button,.gh-account-trigger,.gh-search-toggle,.gh-fav-star,.gh-chip { transition: none; transform: none; }
+}
+@media(prefers-reduced-transparency:reduce) {
+  .gh-header,.gh-card,.gh-result-card,.gh-modal-box,.gh-popover,.gh-tabs,.gh-btn-outline,.gh-theme-button,.gh-account-trigger,.gh-search-toggle,.gh-header-search #snack-search,.gh-input,.gh-snack-item,.gh-chip:not(.active),.allergy-chip:not(.active),.gh-header-search.expanded .gh-header-search-box {
+    background: var(--lg-solid);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .gh-modal { -webkit-backdrop-filter: none; backdrop-filter: none; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  .gh-btn-main:hover,.gh-btn-signup:hover,.gh-btn-submit:hover,.gh-btn-outline:hover,.gh-theme-button:hover,.gh-account-trigger:hover,.gh-search-toggle:hover,.gh-snack-item:hover,.gh-fav-star:hover,
+  .gh-btn-main:active,.gh-btn-signup:active,.gh-btn-submit:active,.gh-btn-outline:active,.gh-tab-btn:active,.gh-theme-button:active,.gh-account-trigger:active,.gh-search-toggle:active,.gh-fav-star:active { transform: none; }
+}
