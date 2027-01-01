@@ -151,7 +151,7 @@ button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid 
   --control:rgba(255,255,255,.62);--edge:rgba(255,255,255,.88);
   --stroke:rgba(45,55,70,.10);--shadow:rgba(31,40,57,.08);
   --shine:rgba(255,255,255,.95);--glass-tint:rgba(249,250,252,.68);
-  --action:#354458;--action-end:#283747;
+  --action:#ae582f;--action-end:#934327;
   --optical-shadow:inset 0 1px 0 var(--shine),inset 0 -1px 0 var(--stroke),0 2px 7px var(--shadow);
   --glass:var(--surface);--glass-edge:var(--edge);--glass-shine:var(--shine);--glass-shadow:var(--shadow);
 }
@@ -162,7 +162,7 @@ body.dark{
   --canvas:radial-gradient(ellipse at 10% 15%,#242e3c,transparent 64%),radial-gradient(ellipse at 95% 65%,#302c30,transparent 64%),#171a20;
   --surface:rgba(34,39,48,.79);--panel:rgba(35,40,48,.9);--control:rgba(63,71,84,.48);
   --edge:rgba(231,239,255,.14);--stroke:rgba(185,200,224,.12);--shadow:rgba(0,0,0,.24);--shine:rgba(255,255,255,.14);
-  --glass-tint:rgba(32,37,46,.76);--action:#435975;--action-end:#354861;
+  --glass-tint:rgba(32,37,46,.76);--action:#a95a3b;--action-end:#88422d;
 }
 html{font-size:16px}
 body{position:relative;isolation:isolate;min-width:0;background:var(--canvas);letter-spacing:-.015em;line-height:1.55}
@@ -330,3 +330,14 @@ body button:active,body [role=button]:active,body .gh-chip:active,body .allergy-
 body.dark{--canvas:radial-gradient(ellipse at 90% 10%,#6a3e2b 0%,transparent 55%),
     radial-gradient(ellipse at 10% 75%,#563923 0%,transparent 52%),
     radial-gradient(ellipse at 95% 84%,#4d2935 0%,transparent 50%),#201916}
+
+/* Quiet Glass 6.3: warm caramel accents and responsive account settings. */
+.gh-preference-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+.gh-preference-head .gh-label{margin:0}
+.gh-edit-profile{padding:5px 14px;color:var(--gh-text);font-size:13px;cursor:pointer}
+.gh-account-id{display:flex;justify-content:space-between;gap:12px;padding:10px 12px;margin-bottom:16px;border-radius:12px;background:var(--surface);font-size:13px;overflow-wrap:anywhere}
+#account-modal .gh-allergy-grid{max-height:190px;overscroll-behavior:contain}
+#account-modal .gh-modal-box{max-width:440px}
+#account-status{font-size:13px;min-height:1.4em;margin:6px 0;color:var(--gh-text)}
+#account-modal .gh-input{margin-bottom:12px}
+body .gh-btn-submit:disabled{opacity:.65;cursor:wait}

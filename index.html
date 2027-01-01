@@ -9,7 +9,7 @@
 
     <link rel="icon" type="image/png" href="IMG_8701.png">
     <link rel="apple-touch-icon" href="IMG_8701.png">
-    <link rel="stylesheet" href="style.css?v=quiet6.2">
+    <link rel="stylesheet" href="style.css?v=quiet6.3">
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -40,7 +40,7 @@
             <h3 class="gh-card-title">My Preferences</h3>
             <p id="welcome-msg" class="gh-welcome-txt"></p>
             <div class="gh-allergy-group">
-                <label class="gh-label">나의 알레르기 설정</label>
+                <div class="gh-preference-head"><label class="gh-label">나의 알레르기 설정</label><button class="gh-edit-profile" type="button" onclick="openAccountModal()">수정</button></div>
                 <div id="allergy-list" class="gh-chips"></div>
             </div>
         </section>
@@ -128,7 +128,7 @@
                 <input type="text" id="signup-name" class="gh-input" placeholder="사용할 이름" autocomplete="username">
 
                 <label class="gh-field-label" for="signup-pw">비밀번호</label>
-                <input type="password" id="signup-pw" class="gh-input" placeholder="사용할 비밀번호" autocomplete="new-password">
+                <input type="password" id="signup-pw" class="gh-input" minlength="8" placeholder="8자 이상" autocomplete="new-password">
 
                 <div class="gh-allergy-heading">
                     <h3>알레르기 선택</h3>
@@ -145,6 +145,29 @@
                     <button onclick="openModal('login')">로그인</button>
                 </div>
             </div>
+        </div>
+    </div>
+
+    <div id="account-modal" class="gh-modal" role="dialog" aria-modal="true" aria-labelledby="account-title">
+        <div class="gh-modal-box">
+            <button type="button" class="gh-modal-close" onclick="closeAccountModal()" aria-label="닫기"></button>
+            <div class="gh-modal-brand"><h2 id="account-title">계정 정보</h2></div>
+            <form onsubmit="saveAccount(event)">
+                <div class="gh-account-id">로그인 이름 <strong id="account-login"></strong></div>
+                <label class="gh-field-label" for="account-nickname">닉네임</label>
+                <input id="account-nickname" class="gh-input" maxlength="40" required autocomplete="nickname">
+                <div class="gh-allergy-heading"><h3>알레르기 설정</h3><p>추천에서 제외할 성분을 선택하세요.</p></div>
+                <div id="account-allergy-list" class="gh-allergy-grid"></div>
+                <div id="account-allergy-count" class="gh-selected-count"></div>
+                <label class="gh-field-label" for="account-current-pw">현재 비밀번호</label>
+                <input id="account-current-pw" type="password" class="gh-input" required autocomplete="current-password" placeholder="저장하려면 입력">
+                <label class="gh-field-label" for="account-new-pw">새 비밀번호 (선택)</label>
+                <input id="account-new-pw" type="password" class="gh-input" minlength="8" autocomplete="new-password" placeholder="변경할 때만 입력">
+                <label class="gh-field-label" for="account-confirm-pw">새 비밀번호 확인</label>
+                <input id="account-confirm-pw" type="password" class="gh-input" autocomplete="new-password" placeholder="새 비밀번호 다시 입력">
+                <p id="account-status" role="status" aria-live="polite"></p>
+                <button id="account-save" class="gh-btn-submit" type="submit">변경사항 저장</button>
+            </form>
         </div>
     </div>
 
@@ -168,7 +191,7 @@
     </div>
 
     <script src="snackname.js?v=curated3"></script>
-    <script src="script.js?v=curated3"></script>
+    <script src="script.js?v=quiet6.3"></script>
     <script src="liquidglass.js?v=6.2"></script>
     <script src="glass-fallback.js?v=6.2"></script>
     <script src="glass-lens.js?v=6.2"></script>

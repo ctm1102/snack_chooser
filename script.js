@@ -9,6 +9,9 @@ const _supabase = window.supabase
 
 /* State */
 let currentUser = null;
+let sessionToken = null;
+let selectedAccountAllergies = [];
+let accountSaving = false;
 let currentCategory = "all";
 let showFavOnly = false;
 let activeSnackName = null;
@@ -112,7 +115,7 @@ function getAllergyIcon(name) {
 }
 
 /* Allergy Chips */
-function createAllergyChip(name, selected, interactive) {
+function createAllergyChip(name, selected, interactive, onToggle = toggleSignupAllergy) {
     const chip = makeElement(
         interactive ? "button" : "span",
         "gh-chip allergy-chip" + (selected ? " active" : "")
@@ -121,7 +124,7 @@ function createAllergyChip(name, selected, interactive) {
     if (interactive) {
         chip.type = "button";
         chip.setAttribute("aria-pressed", String(selected));
-        chip.onclick = () => toggleSignupAllergy(name);
+        chip.onclick = () => onToggle(name);
     }
 
     chip.append(
@@ -215,123 +218,124 @@ function closeSnackModal() {
     hideModal("snack-detail-modal");
 }
 
-/* Password */
-async function hashPassword(pw) {
-    const data = new TextEncoder().encode(pw);
-    const hash = await crypto.subtle.digest("SHA-256", data);
-
-    return Array.from(new Uint8Array(hash))
-        .map(b => b.toString(16).padStart(2, "0"))
-        .join("");
+/* Account API — server-verified sessions, no password hashes in the browser. */
+async function accountRequest(action, input = {}) {
+    if (!_supabase) throw new Error("서버 연결을 확인하세요.");
+    const { data, error } = await _supabase.rpc("snack_account", {
+        p_action: action, p_input: input
+    });
+    if (error) throw new Error("서버 연결 오류. 잠시 후 다시 시도하세요.");
+    if (data?.expired) {
+        clearSession();
+        throw new Error(data.error);
+    }
+    if (!data || data.error) throw new Error(data?.error || "요청 처리 실패");
+    return data;
 }
-
 function setAuthLoading(value) {
     authLoading = value;
-
-    document.querySelectorAll("#auth-modal .gh-btn-submit")
-        .forEach(button => button.disabled = value);
+    document.querySelectorAll("#auth-modal .gh-btn-submit").forEach(button => button.disabled = value);
 }
-
-/* Signup */
 async function handleSignup() {
     if (authLoading) return;
-
-    const name = $("signup-name").value.trim();
-    const pw = $("signup-pw").value.trim();
-
-    if (!name || !pw)
-        return alert("이름과 비밀번호를 입력하세요.");
-
-    if (!_supabase)
-        return alert("서버 연결을 확인하세요.");
-
+    const name = $("signup-name").value.trim(), pw = $("signup-pw").value.trim();
+    if (!name || pw.length < 8) return alert("이름과 8자 이상의 비밀번호를 입력하세요.");
     setAuthLoading(true);
-
     try {
-        const hashed = await hashPassword(pw);
-
-        const { error } = await _supabase
-            .from("users")
-            .insert([{
-                name,
-                pw: hashed,
-                allergies: selectedSignupAllergies,
-                favorites: [],
-                ratings: {}
-            }]);
-
-        if (error)
-            return alert("가입 실패: " + error.message);
-
-        alert("가입 성공! 로그인해주세요.");
-
+        await accountRequest("signup", {name, password:pw, allergies:selectedSignupAllergies});
         selectedSignupAllergies = [];
         $("signup-pw").value = "";
         $("login-name").value = name;
-
         openModal("login");
-    } catch (error) {
-        console.error(error);
-        alert("회원가입 중 오류가 발생했습니다.");
-    } finally {
-        setAuthLoading(false);
-    }
+        alert("가입 성공! 로그인해주세요.");
+    } catch(error) { alert(error.message); }
+    finally { setAuthLoading(false); }
 }
-
-/* Login */
 async function handleLogin() {
     if (authLoading) return;
-
-    const name = $("login-name").value.trim();
-    const pw = $("login-pw").value.trim();
-
-    if (!name || !pw)
-        return alert("이름과 비밀번호를 입력하세요.");
-
-    if (!_supabase)
-        return alert("서버 연결을 확인하세요.");
-
+    const name = $("login-name").value.trim(), pw = $("login-pw").value.trim();
+    if (!name || !pw) return alert("이름과 비밀번호를 입력하세요.");
     setAuthLoading(true);
-
     try {
-        const { data: user, error } = await _supabase
-            .from("users")
-            .select("*")
-            .eq("name", name)
-            .maybeSingle();
-
-        if (error)
-            return alert("로그인 연결 오류");
-
-        if (!user || user.pw !== await hashPassword(pw))
-            return alert("정보가 일치하지 않습니다.");
-
-        currentUser = user;
-        localStorage.setItem("snackUser", name);
-
+        const data = await accountRequest("login", {name,password:pw});
+        currentUser = data.user;
+        sessionToken = data.token;
+        localStorage.setItem("snackSession",sessionToken);
+        localStorage.removeItem("snackUser");
         $("login-pw").value = "";
-
         closeModal();
         resetResult();
         updateUI();
-    } catch (error) {
-        console.error(error);
-        alert("로그인 중 오류가 발생했습니다.");
-    } finally {
-        setAuthLoading(false);
-    }
+    } catch(error) { alert(error.message); }
+    finally { setAuthLoading(false); }
+}
+function renderAccountAllergies() {
+    const container = $("account-allergy-list");
+    const scroll = container.scrollTop;
+    container.replaceChildren();
+    [...new Set([...getAllergyTypes(), ...selectedAccountAllergies])].forEach(name => {
+        container.append(createAllergyChip(name, selectedAccountAllergies.includes(name), true, value => {
+            if (accountSaving) return;
+            selectedAccountAllergies = selectedAccountAllergies.includes(value)
+                ? selectedAccountAllergies.filter(a=>a!==value) : [...selectedAccountAllergies,value];
+            renderAccountAllergies();
+        }));
+    });
+    container.scrollTop=scroll;
+    $("account-allergy-count").textContent=selectedAccountAllergies.length+"개 선택됨";
+}
+function openAccountModal() {
+    if (!currentUser) return openModal("login");
+    $("account-login").textContent=currentUser.name;
+    $("account-nickname").value=currentUser.nickname || currentUser.name;
+    selectedAccountAllergies=[...(currentUser.allergies || [])];
+    $("account-current-pw").value=$("account-new-pw").value=$("account-confirm-pw").value="";
+    $("account-status").textContent="";
+    renderAccountAllergies();
+    showModal("account-modal");
+}
+function closeAccountModal() {
+    if (accountSaving) return;
+    $("account-current-pw").value=$("account-new-pw").value=$("account-confirm-pw").value="";
+    hideModal("account-modal");
+}
+async function saveAccount(event) {
+    event?.preventDefault();
+    if (accountSaving || !currentUser) return;
+    const nickname=$("account-nickname").value.trim();
+    const password=$("account-current-pw").value.trim();
+    const new_password=$("account-new-pw").value.trim();
+    const confirm=$("account-confirm-pw").value.trim();
+    const status=$("account-status");
+    if (!nickname || !password) {status.textContent="닉네임과 현재 비밀번호를 입력하세요.";return;}
+    if (new_password!==confirm || (new_password && new_password.length<8)) {status.textContent="새 비밀번호는 8자 이상이며 확인 입력과 일치해야 합니다.";return;}
+    accountSaving=true;
+    const button=$("account-save");
+    button.disabled=true;
+    status.textContent="저장 중…";
+    try {
+        const data=await accountRequest("update",{token:sessionToken,nickname,password,new_password,allergies:selectedAccountAllergies});
+        currentUser=data.user;
+        resetResult();
+        updateUI();
+        $("account-current-pw").value=$("account-new-pw").value=$("account-confirm-pw").value="";
+        status.textContent="변경사항을 저장했어요.";
+        selectedAccountAllergies=[...currentUser.allergies];
+    } catch(error) {status.textContent=error.message;}
+    finally {accountSaving=false;button.disabled=false;}
 }
 
 /* User Interface */
+
 function updateUI() {
     $("auth-menu").style.display = currentUser ? "none" : "flex";
     $("user-menu").style.display = currentUser ? "flex" : "none";
     $("user-section").style.display = currentUser ? "block" : "none";
 
     if (currentUser) {
-        $("header-user-name").textContent = `${currentUser.name}님`;
+        $("header-user-name").textContent = `${currentUser.nickname || currentUser.name}님`;
         $("welcome-msg").textContent =
-            `${currentUser.name}님, 오늘 뭐 먹을까요?`;
+            `${currentUser.nickname || currentUser.name}님, 오늘 뭐 먹을까요?`;
 
         const container = $("allergy-list");
         const allergies = Array.isArray(currentUser.allergies)
@@ -614,12 +618,7 @@ async function addFavorite(name) {
     renderSnacks();
 
     try {
-        const { error } = await _supabase
-            .from("users")
-            .update({ favorites: user.favorites })
-            .eq("name", user.name);
-
-        if (error) throw error;
+        await accountRequest("favorites",{token:sessionToken,favorites:user.favorites});
 
     } catch (error) {
         user.favorites = previous;
@@ -693,27 +692,36 @@ function openSnackModal(name) {
 }
 
 /* Logout */
-function logout() {
+function clearSession() {
     localStorage.removeItem("snackUser");
+    localStorage.removeItem("snackSession");
+    sessionToken = null;
 
     currentUser = null;
     showFavOnly = false;
 
     closeModal();
     closeSnackModal();
+    hideModal("account-modal");
     resetResult();
     refreshFavoriteToggle();
     updateUI();
 }
 
+async function logout() {
+    const token=sessionToken;
+    clearSession();
+    if(token) try {await accountRequest("logout",{token});} catch {}
+}
+
 /* Modal Events */
 function initModalEvents() {
-    ["auth-modal", "snack-detail-modal"].forEach(id => {
+    ["auth-modal", "snack-detail-modal", "account-modal"].forEach(id => {
         const modal = $(id);
         if (!modal) return;
 
         modal.addEventListener("click", event => {
-            if (event.target === modal) hideModal(id);
+            if (event.target === modal) id === "account-modal" ? closeAccountModal() : hideModal(id);
         });
     });
 
@@ -726,6 +734,7 @@ function initModalEvents() {
         if (event.key === "Escape") {
             closeSnackModal();
             closeModal();
+            closeAccountModal();
         }
     });
 
@@ -812,7 +821,7 @@ function initAccountMenu() {
         b.onclick=()=>{close();fn();};
         menu.append(b);
     }
-    add("계정 정보",()=>{if(currentUser) alert("이름: "+currentUser.name);});
+    add("계정 정보",openAccountModal);
     menu.append(document.createElement("hr"));
     add("로그아웃",logout,true);
     trigger.append(avatar,name,arrow);
@@ -833,21 +842,13 @@ document.addEventListener("DOMContentLoaded", async () => {
     renderSnacks();
 
     try {
-        const saved = localStorage.getItem("snackUser");
-
-        if (saved && _supabase) {
-            const { data, error } = await _supabase
-                .from("users")
-                .select("*")
-                .eq("name", saved)
-                .maybeSingle();
-
-            if (data && !error) {
-                currentUser = data;
-                updateUI();
-            } else if (!error) {
-                localStorage.removeItem("snackUser");
-            }
+        localStorage.removeItem("snackUser");
+        const saved=localStorage.getItem("snackSession");
+        if(saved && _supabase) {
+            const data=await accountRequest("profile",{token:saved});
+            sessionToken=saved;
+            currentUser=data.user;
+            updateUI();
         }
     } catch (error) {
         console.error("사용자 정보 복구 실패", error);
