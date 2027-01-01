@@ -66,8 +66,8 @@
     const values=mapCtx.createImageData(W,H),p=values.data;
     const body={x:PAD,y:PAD,w:box.width,h:box.height,r:Math.min(box.height/2,parseFloat(getComputedStyle(header).borderRadius)||32)};
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-      let [dx,dy]=bend(x+.5,y+.5,body,25);
-      for(const b of childRects){if(x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)continue;const z=bend(x+.5,y+.5,b,11);dx+=z[0];dy+=z[1];}
+      let [dx,dy]=bend(x+.5,y+.5,body,18);
+      for(const b of childRects){if(x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)continue;const z=bend(x+.5,y+.5,b,7);dx+=z[0];dy+=z[1];}
       const i=(y*W+x)*4;p[i]=Math.max(0,Math.min(255,Math.round(127.5+dx*255/110)));p[i+1]=Math.max(0,Math.min(255,Math.round(127.5+dy*255/110)));p[i+2]=128;p[i+3]=255;
     }
     mapCtx.putImageData(values,0,0);
@@ -96,7 +96,7 @@
         const v=(i+.5)/slices.length*2-1;const edge=Math.pow(Math.abs(v),2.3);
         strip.style.top=y0+"px";strip.style.height=(y1-y0+.6)+"px";
         layer.style.top=-y0+"px";layer.style.width=r.width+"px";layer.style.height=r.height+"px";
-        layer.style.transform="translateY("+(-Math.sign(v)*edge*16)+"px) scaleX("+(1+edge*.07)+")";
+        layer.style.transform="translateY("+(-Math.sign(v)*edge*11)+"px) scaleX("+(1+edge*.045)+")";
         const keep=new Set();
         for(const [el,b] of live){
           keep.add(el);let node=items.get(el);
@@ -111,7 +111,7 @@
     // keeps the mirror opaque if WebGL is disabled.
     const dark=document.body.classList.contains("dark");
     const gradient=ctx.createLinearGradient(-x,-y,innerWidth-x,innerHeight-y);
-    gradient.addColorStop(0,dark?"#3f2a26":"#fff8e9");gradient.addColorStop(.5,dark?"#462f29":"#ffdbad");gradient.addColorStop(1,dark?"#3c2535":"#f8c6c0");
+    gradient.addColorStop(0,dark?"#232b38":"#eef2f8");gradient.addColorStop(.5,dark?"#29313e":"#edf0f5");gradient.addColorStop(1,dark?"#2b2930":"#f2ede8");
     ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
     const scene=document.getElementById("liquid-optics");
     if(scene&&document.body.classList.contains("liquid-live")&&scene.width>0){
@@ -119,7 +119,7 @@
       try{ctx.drawImage(scene,cr.left-x,cr.top-y,cr.width,cr.height);}catch{}
     }
     // Very light tint to keep labels readable, not an opaque frost.
-    ctx.fillStyle=dark?"rgba(30,20,19,.12)":"rgba(255,252,244,.14)";ctx.fillRect(0,0,W,H);
+    ctx.fillStyle=dark?"rgba(22,26,33,.08)":"rgba(255,255,255,.08)";ctx.fillRect(0,0,W,H);
     if(!safari)makeMap(r);
     if(!header.classList.contains("lens-ready"))header.classList.add("lens-ready");
     if(!motion.matches)frame=requestAnimationFrame(draw);
