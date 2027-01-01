@@ -92,7 +92,7 @@
   document.addEventListener("visibilitychange",()=>invalidate(true));
   motion.addEventListener?.("change",()=>invalidate(true));transparency.addEventListener?.("change",()=>invalidate(true));
   new MutationObserver(records=>{if(records.some(r=>r.target!==canvas&&!r.target.closest?.(".glass-lens-viewport")))invalidate(true);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]});
-  canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();dead=true;cancelAnimationFrame(frame);document.body.classList.remove("liquid-live");});
+  canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();dead=true;cancelAnimationFrame(frame);document.body.classList.remove("liquid-live");canvas.remove();});
   invalidate(true);
 })();
 
