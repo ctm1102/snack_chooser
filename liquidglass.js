@@ -6,7 +6,7 @@
   const canvas=document.createElement("canvas");
   canvas.id="liquid-optics"; canvas.setAttribute("aria-hidden","true");
   document.body.prepend(canvas);
-  const gl=canvas.getContext("webgl",{alpha:false,antialias:false,depth:false,stencil:false,powerPreference:"low-power"});
+  const gl=canvas.getContext("webgl",{alpha:false,preserveDrawingBuffer:true,antialias:false,depth:false,stencil:false,powerPreference:"low-power"});
   if(!gl || !gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT).precision){canvas.remove();return;}
   const limit=Math.min(24,Math.floor((gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)-10)/2));
   if(limit<4){canvas.remove();return;}
@@ -22,9 +22,9 @@
     " c=mix(c,mix(vec3(.99,.63,.72),vec3(.36,.15,.27),dark),.86*blob(uv,vec2(.83+.12*cos(tm*.22),.3+.14*sin(tm*.26)),vec2(.5,.47)));",
     " c=mix(c,mix(vec3(.99,.83,.5),vec3(.37,.23,.11),dark),.76*blob(uv,vec2(.4+.2*cos(tm*.18),.84),vec2(.48,.41)));",
     " float w=uv.y-.47-.19*sin(uv.x*5.+tm*.28)-.06*cos(uv.x*10.-tm*.24);",
-    " c=mix(c,mix(vec3(1.,.99,.9),vec3(.53,.32,.22),dark),.70*exp(-abs(w)*19.));",
+    " c=mix(c,mix(vec3(1.,.99,.9),vec3(.53,.32,.22),dark),.88*exp(-abs(w)*25.));",
     " float w2=uv.y-.77-.12*cos(uv.x*6.-tm*.23);",
-    " return mix(c,mix(vec3(.92,.77,.99),vec3(.3,.2,.39),dark),.47*exp(-abs(w2)*13.));",
+    " return mix(c,mix(vec3(.92,.77,.99),vec3(.3,.2,.39),dark),.65*exp(-abs(w2)*19.));",
     "}",
     "void main(){",
     " vec2 p=vec2(gl_FragCoord.x/pixels.x,1.-gl_FragCoord.y/pixels.y)*res;",
@@ -39,7 +39,7 @@
     "  vec2 n=length(o)>.001?normalize(o)*sign(v):(q.x>q.y?vec2(sign(v.x),0.):vec2(0.,sign(v.y)));",
     "  float band=min(25.,min(h.x,h.y)*.9);float edge=1.-clamp(-d/band,0.,1.);",
     "  float s=pow(edge,1.65);",
-    "  vec2 rp=p-n*s*band*1.9*(1.+.12*sin(tm*1.1+v.x*.015+v.y*.02))-v*.029;",
+    "  vec2 rp=p-n*s*band*2.65*(1.+.12*sin(tm*1.1+v.x*.015+v.y*.02))-v*.029;",
     "  vec2 ca=n*s*3.2;vec3 g=scene(rp);g.r=scene(rp+ca).r;g.b=scene(rp-ca).b;",
     "  float up=max(0.,dot(n,normalize(vec2(-.45,-.9))));float down=max(0.,dot(n,normalize(vec2(.4,.9))));",
     "  float rim=exp(-abs(d)*.72);g=mix(g,mix(vec3(1.,.99,.96),vec3(.75,.59,.5),dark),rim*(.23+.5*up));",
@@ -68,7 +68,7 @@
     last=now;dirty=false;
     const nw=Math.max(1,canvas.clientWidth),nh=Math.max(1,canvas.clientHeight);
     if(nw!==w||nh!==h){w=nw;h=nh;const ratio=Math.min(devicePixelRatio||1,1.25,Math.sqrt(720000/(w*h)));canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));gl.viewport(0,0,canvas.width,canvas.height);}
-    if(scan){els=selectors.flatMap(s=>Array.from(document.querySelectorAll(s)));scan=false;}
+    if(scan){els=selectors.flatMap(s=>Array.from(document.querySelectorAll(s)).filter(el=>!el.closest(".glass-lens-viewport")));scan=false;}
     let count=0;
     for(const el of els){
       if(count>=limit)break;
@@ -90,7 +90,7 @@
   window.addEventListener("resize",()=>invalidate(true),{passive:true});window.addEventListener("scroll",()=>invalidate(),{passive:true});
   document.addEventListener("visibilitychange",()=>invalidate(true));
   motion.addEventListener?.("change",()=>invalidate(true));transparency.addEventListener?.("change",()=>invalidate(true));
-  new MutationObserver(records=>{if(records.some(r=>r.target!==canvas))invalidate(true);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]});
+  new MutationObserver(records=>{if(records.some(r=>r.target!==canvas&&!r.target.closest?.(".glass-lens-viewport")))invalidate(true);}).observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:["class","style","hidden"]});
   canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();dead=true;cancelAnimationFrame(frame);document.body.classList.remove("liquid-live");});
   invalidate(true);
 })();

@@ -360,3 +360,24 @@ body.liquid-live .gh-btn-main{background:linear-gradient(165deg,rgba(255,255,255
 }
 @media(max-width:350px){.gh-logo span{max-width:65px;white-space:normal;line-height:1.2}.gh-nav-inner{gap:3px}.gh-btn-signup{padding-inline:6px}}
 @media(prefers-reduced-transparency:reduce){#liquid-optics{display:none}}
+
+/* Scroll-through optical glass: the lens displays a warped live copy of the
+   underlying content, never the header controls themselves. */
+.gh-header.lens-ready,body.liquid-live .gh-header.lens-ready{
+  background:transparent;-webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:0 8px 30px rgba(112,66,34,.17),inset 0 1px 1px rgba(255,255,255,.85);
+  border:1px solid rgba(255,255,255,.78);
+}
+.gh-header.lens-ready .gh-nav-inner{position:relative;z-index:2}
+.glass-lens-viewport{position:absolute;inset:0;border-radius:inherit;overflow:hidden;pointer-events:none;z-index:0;isolation:isolate}
+.glass-lens-field{position:absolute;overflow:hidden;contain:strict;pointer-events:none}
+.glass-lens-backdrop{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.glass-lens-copy{position:absolute!important;max-width:none!important;margin:0!important;pointer-events:none!important;user-select:none}
+.glass-lens-reflection{position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:1;background:linear-gradient(170deg,rgba(255,255,255,.36),rgba(255,255,255,.07) 35%,transparent 65%,rgba(255,255,255,.14));box-shadow:inset 0 1.5px 1px rgba(255,255,255,.93),inset 0 -1px 2px rgba(255,255,255,.52),inset 2px 0 4px rgba(255,255,255,.28)}
+body.dark .glass-lens-reflection{background:linear-gradient(165deg,rgba(255,236,218,.16),rgba(28,19,18,.11) 50%,rgba(255,218,188,.06));box-shadow:inset 0 1px 1px rgba(255,231,209,.36),inset 0 -1px 2px rgba(255,231,209,.20)}
+.gh-header.lens-ready .gh-theme-button,.gh-header.lens-ready .gh-account-trigger,.gh-header.lens-ready .gh-search-toggle,.gh-header.lens-ready #snack-search{background:rgba(255,250,241,.20);backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:inset 0 1px 1px rgba(255,255,255,.7),0 2px 6px rgba(110,60,30,.15)}
+body.dark .gh-header.lens-ready .gh-theme-button,body.dark .gh-header.lens-ready .gh-account-trigger,body.dark .gh-header.lens-ready .gh-search-toggle,body.dark .gh-header.lens-ready #snack-search{background:rgba(38,25,23,.26)}
+.gh-header.lens-ready .gh-btn-signup{background:linear-gradient(165deg,rgba(190,85,24,.88),rgba(143,53,8,.78))}
+body.liquid-live .gh-snack-item{background:rgba(255,250,241,.13);box-shadow:inset 0 1px 1px rgba(255,255,255,.83),inset 0 -1px 1px rgba(255,255,255,.4),0 5px 15px var(--lg-shade)}
+body.dark.liquid-live .gh-snack-item{background:rgba(33,23,20,.20);box-shadow:var(--lg-bevel),0 5px 15px var(--lg-shade)}
+@media(prefers-reduced-transparency:reduce){.glass-lens-viewport{display:none!important}.gh-header.lens-ready,body.liquid-live .gh-header.lens-ready{background:var(--lg-solid)}}
