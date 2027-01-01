@@ -31,16 +31,16 @@
     function lens(b,t,dark){
       const {x,y,w:ww,h:hh,r}=b;ctx.save();capsule(ctx,x,y,ww,hh,r);ctx.clip();
       // Banded lens sampling: non-linear displacement increases at the rim.
-      const bands=9;
+      const bands=Math.max(9,Math.min(20,Math.ceil(hh/4)));
       for(let i=0;i<bands;i++){
         const band=hh/bands,yy=y+i*band,v=(i+.5)/bands*2-1,edge=Math.pow(Math.abs(v),1.7);
-        const shift=-Math.sign(v)*edge*Math.min(11,hh*.17),scale=1+edge*.045;
+        const shift=-Math.sign(v)*edge*Math.min(16,hh*.23),scale=1+edge*.063;
         const x0=x+(ww-ww/scale)/2,sy=yy+shift;
         const sx=Math.max(0,x0),sy0=Math.max(0,sy),sw=Math.min(w-sx,ww/scale),sh=Math.min(h-sy0,band+1);
         if(sw>0&&sh>0)ctx.drawImage(base,sx*ratio,sy0*ratio,sw*ratio,sh*ratio,x+(sx-x0)*scale,yy+Math.max(0,-sy),sw*scale,sh);
       }
       const g=ctx.createLinearGradient(x,y,x+ww,y+hh);
-      g.addColorStop(0,dark?"rgba(220,231,255,.13)":"rgba(255,255,255,.29)");g.addColorStop(.46,"rgba(255,255,255,0)");g.addColorStop(1,dark?"rgba(0,0,0,.24)":"rgba(68,80,98,.08)");
+      g.addColorStop(0,dark?"rgba(220,231,255,.21)":"rgba(255,255,255,.46)");g.addColorStop(.46,"rgba(255,255,255,0)");g.addColorStop(1,dark?"rgba(0,0,0,.24)":"rgba(68,80,98,.13)");
       ctx.strokeStyle=g;ctx.lineWidth=2;capsule(ctx,x+1,y+1,Math.max(1,ww-2),Math.max(1,hh-2),r);ctx.stroke();ctx.restore();
     }
     function draw(now){

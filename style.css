@@ -274,3 +274,50 @@ body .gh-btn-main:active,body .gh-btn-signup:active,body .gh-btn-submit:active{f
 @media(max-width:360px){.gh-logo span{font-size:12px;max-width:61px;white-space:normal;line-height:1.15}.gh-logo img{width:22px;height:22px}.gh-nav-inner{gap:2px}.gh-btn-signup{padding-inline:7px}}
 @media(prefers-reduced-motion:reduce){body button,body [role=button],body .gh-chip,body .allergy-chip{transition:none!important;transform:none!important}}
 @media(prefers-reduced-transparency:reduce){#liquid-optics,.glass-lens-viewport{display:none!important}.gh-header,.gh-header.lens-ready,.gh-card,.gh-result-card,.gh-modal-box,.gh-popover,.gh-snack-item,.gh-tabs{background:var(--gh-card-bg);-webkit-backdrop-filter:none;backdrop-filter:none}}
+
+/* Quiet Glass 6.1: directional specular edges, no new color or layout. */
+:root{
+  --rim-light:rgba(255,255,255,.94);
+  --rim-soft:rgba(255,255,255,.42);
+  --rim-depth:rgba(55,68,88,.15);
+  --rim-side:rgba(99,116,141,.11);
+  --rim-tint-edge:rgba(248,250,253,.37);
+  --rim-tint-core:rgba(249,250,252,.65);
+  --rim-surface:inset 0 1.5px 1px var(--rim-light),inset -1px -1.5px 2px var(--rim-depth),inset 1.5px 0 2px var(--rim-soft),0 2px 7px var(--shadow);
+}
+body.dark{
+  --rim-light:rgba(241,247,255,.38);
+  --rim-soft:rgba(230,240,255,.14);
+  --rim-depth:rgba(0,0,0,.36);
+  --rim-side:rgba(0,0,0,.19);
+  --rim-tint-edge:rgba(32,37,46,.50);
+  --rim-tint-core:rgba(32,37,46,.74);
+}
+.gh-header{box-shadow:0 5px 24px var(--shadow),inset 0 1px 1px var(--rim-light),inset 0 -1.5px 2px var(--rim-depth)}
+.glass-lens-reflection{
+  background:linear-gradient(180deg,var(--rim-tint-edge) 0%,var(--rim-tint-core) 26%,var(--rim-tint-core) 74%,var(--rim-tint-edge) 100%);
+  box-shadow:inset 0 1.5px 1px var(--rim-light),inset 1.5px 0 3px var(--rim-soft),inset -1px 0 2px var(--rim-side),inset 0 -1.5px 2px var(--rim-depth);
+}
+.glass-lens-reflection::before{
+  content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;padding:1.5px;
+  background:linear-gradient(145deg,var(--rim-light),transparent 24%,transparent 73%,var(--rim-soft) 92%);
+  -webkit-mask:linear-gradient(#fff 0 0) content-box,linear-gradient(#fff 0 0);
+  -webkit-mask-composite:xor;mask-composite:exclude;
+}
+.glass-lens-viewport .glass-lens-reflection{-webkit-backdrop-filter:blur(.8px)!important;backdrop-filter:blur(.8px)!important}
+body button,body [role=button],body .gh-chip,body .allergy-chip{box-shadow:var(--rim-surface)}
+body .gh-tab-btn.active,body .gh-popover button[aria-pressed=true]{box-shadow:var(--rim-surface)}
+body .gh-btn-main,body .gh-btn-signup,body .gh-btn-submit{
+  background:linear-gradient(155deg,rgba(255,255,255,.11),transparent 42%),linear-gradient(160deg,var(--action),var(--action-end));
+  box-shadow:inset 0 1px 1px rgba(255,255,255,.35),inset 0 -1.5px 2px rgba(0,0,0,.20),0 3px 9px var(--shadow)
+}
+.gh-header-search #snack-search{box-shadow:inset 0 1px 2px var(--stroke),inset 0 -1px 1px var(--rim-soft)}
+.gh-snack-item{box-shadow:inset 0 1px 1px var(--rim-light),inset 0 -1px 1px var(--rim-side)}
+.gh-tabs,.gh-result-card,.gh-card{box-shadow:inset 0 1.5px 1px var(--rim-light),inset 0 -1px 1px var(--rim-side),0 2px 12px var(--shadow)}
+/* Flat list actions stay flush at rest, with a glass rim only when touched. */
+body .gh-tab-btn:not(.active),body .gh-snack-name,body .gh-fav-star,body .gh-nav-link,body .gh-auth-switch button,body .gh-result-name,body .gh-popover button:not([aria-pressed=true]){box-shadow:none}
+@media(hover:hover) and (pointer:fine){
+  body .gh-snack-name:hover,body .gh-fav-star:hover,body .gh-tab-btn:hover,body .gh-nav-link:hover,body .gh-auth-switch button:hover,body .gh-result-name:hover{box-shadow:var(--rim-surface)}
+}
+body button:active,body [role=button]:active,body .gh-chip:active,body .allergy-chip:active{box-shadow:inset 0 1px 2px var(--rim-depth),inset 0 -1px 1px var(--rim-soft)}
+@media(prefers-reduced-transparency:reduce){.glass-lens-reflection{display:none}}

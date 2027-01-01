@@ -38,12 +38,12 @@
     "  if(d>.5)continue;",
     "  vec2 n=length(o)>.001?normalize(o)*sign(v):(q.x>q.y?vec2(sign(v.x),0.):vec2(0.,sign(v.y)));",
     "  float band=min(25.,min(h.x,h.y)*.9);float edge=1.-clamp(-d/band,0.,1.);",
-    "  float s=pow(edge,1.65);",
-    "  vec2 rp=p-n*s*band*1.45*(1.+.12*sin(tm*1.1+v.x*.015+v.y*.02))-v*.029;",
-    "  vec2 ca=n*s*.9;vec3 g=scene(rp);g.r=scene(rp+ca).r;g.b=scene(rp-ca).b;",
+    "  float s=pow(edge,1.55);",
+    "  vec2 rp=p-n*s*band*1.92*(1.+.12*sin(tm*1.1+v.x*.015+v.y*.02))-v*.029;",
+    "  vec2 ca=n*s*1.15;vec3 g=scene(rp);g.r=scene(rp+ca).r;g.b=scene(rp-ca).b;",
     "  float up=max(0.,dot(n,normalize(vec2(-.45,-.9))));float down=max(0.,dot(n,normalize(vec2(.4,.9))));",
-    "  float rim=exp(-abs(d)*.72);g=mix(g,mix(vec3(1.,1.,1.),vec3(.57,.62,.70),dark),rim*(.12+.25*up));",
-    "  g*=1.-rim*down*.08;c=mix(c,g,1.-smoothstep(-.5,.5,d));",
+    "  float rim=exp(-abs(d)*.72);g=mix(g,mix(vec3(1.,1.,1.),vec3(.57,.62,.70),dark),rim*(.17+.38*up));",
+    "  g*=1.-rim*down*.12;c=mix(c,g,1.-smoothstep(-.5,.5,d));",
     " }gl_FragColor=vec4(clamp(c,0.,1.),1.);",
     "}"
   ].join("\n");

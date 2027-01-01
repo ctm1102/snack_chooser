@@ -27,7 +27,7 @@
   // iOS and Safari: use composited DOM slices, avoiding WebKit SVG filter quirks.
   const safari=/AppleWebKit/i.test(navigator.userAgent)&&(!/Chrome|Chromium|Edg/i.test(navigator.userAgent)||/iPhone|iPad|iPod/i.test(navigator.userAgent)||navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent));
   const slices=[];
-  if(safari){viewport.classList.add("glass-webkit");for(let i=0;i<9;i++){const strip=document.createElement("div");strip.className="glass-slice";const layer=document.createElement("div");layer.className="glass-slice-layer";strip.append(layer);viewport.insertBefore(strip,reflection);slices.push({strip,layer,items:new Map()});}}
+  if(safari){viewport.classList.add("glass-webkit");for(let i=0;i<13;i++){const strip=document.createElement("div");strip.className="glass-slice";const layer=document.createElement("div");layer.className="glass-slice-layer";strip.append(layer);viewport.insertBefore(strip,reflection);slices.push({strip,layer,items:new Map()});}}
   const map=document.createElement("canvas"), mapCtx=map.getContext("2d");
   if(!mapCtx){viewport.remove();svg.remove();return;}
   const PAD=56;let copy=null,rebuild=true,frame=0,last=0,mapKey="",W=0,H=0;
@@ -49,7 +49,7 @@
     const nx=len>0.001?ox/len*Math.sign(x):qx>qy?Math.sign(x):0;
     const ny=len>0.001?oy/len*Math.sign(y):qy>=qx?Math.sign(y):0;
     const band=Math.min(26,hh*.95),edge=1-Math.min(1,-d/band);
-    const slope=Math.pow(edge,1.35);
+    const slope=Math.pow(edge,1.6);
     // Center has a little magnification; outer bevel has the strongest bend.
     return [-nx*strength*slope-x*.016,-ny*strength*slope-y*.055];
   }
@@ -66,8 +66,8 @@
     const values=mapCtx.createImageData(W,H),p=values.data;
     const body={x:PAD,y:PAD,w:box.width,h:box.height,r:Math.min(box.height/2,parseFloat(getComputedStyle(header).borderRadius)||32)};
     for(let y=0;y<H;y++)for(let x=0;x<W;x++){
-      let [dx,dy]=bend(x+.5,y+.5,body,18);
-      for(const b of childRects){if(x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)continue;const z=bend(x+.5,y+.5,b,7);dx+=z[0];dy+=z[1];}
+      let [dx,dy]=bend(x+.5,y+.5,body,27);
+      for(const b of childRects){if(x<b.x||x>b.x+b.w||y<b.y||y>b.y+b.h)continue;const z=bend(x+.5,y+.5,b,10);dx+=z[0];dy+=z[1];}
       const i=(y*W+x)*4;p[i]=Math.max(0,Math.min(255,Math.round(127.5+dx*255/110)));p[i+1]=Math.max(0,Math.min(255,Math.round(127.5+dy*255/110)));p[i+2]=128;p[i+3]=255;
     }
     mapCtx.putImageData(values,0,0);
@@ -93,10 +93,10 @@
       const live=candidates.map(el=>[el,el.getBoundingClientRect()]).filter(([el,b])=>b.width>0&&b.height>0&&b.bottom>r.top-40&&b.top<r.bottom+40);
       for(let i=0;i<slices.length;i++){
         const {strip,layer,items}=slices[i];const y0=i*r.height/slices.length,y1=(i+1)*r.height/slices.length;
-        const v=(i+.5)/slices.length*2-1;const edge=Math.pow(Math.abs(v),2.3);
+        const v=(i+.5)/slices.length*2-1;const edge=Math.pow(Math.abs(v),2.05);
         strip.style.top=y0+"px";strip.style.height=(y1-y0+.6)+"px";
         layer.style.top=-y0+"px";layer.style.width=r.width+"px";layer.style.height=r.height+"px";
-        layer.style.transform="translateY("+(-Math.sign(v)*edge*11)+"px) scaleX("+(1+edge*.045)+")";
+        layer.style.transform="translateY("+(-Math.sign(v)*edge*16)+"px) scaleX("+(1+edge*.06)+")";
         const keep=new Set();
         for(const [el,b] of live){
           keep.add(el);let node=items.get(el);
