@@ -381,3 +381,87 @@ body.dark .gh-header.lens-ready .gh-theme-button,body.dark .gh-header.lens-ready
 body.liquid-live .gh-snack-item{background:rgba(255,250,241,.13);box-shadow:inset 0 1px 1px rgba(255,255,255,.83),inset 0 -1px 1px rgba(255,255,255,.4),0 5px 15px var(--lg-shade)}
 body.dark.liquid-live .gh-snack-item{background:rgba(33,23,20,.20);box-shadow:var(--lg-bevel),0 5px 15px var(--lg-shade)}
 @media(prefers-reduced-transparency:reduce){.glass-lens-viewport{display:none!important}.gh-header.lens-ready,body.liquid-live .gh-header.lens-ready{background:var(--lg-solid)}}
+
+
+/* V5: thicker, tinted optical material inspired by regular glass.
+   Every interactive control gets a rounded optical surface, not just the bar. */
+:root {
+  --glass-neutral:rgba(255,251,247,.76);
+  --glass-button:rgba(255,251,246,.59);
+  --glass-card:rgba(255,251,247,.71);
+  --glass-tint:rgba(255,250,244,.61);
+  --glass-highlight:rgba(255,255,255,.95);
+  --glass-underside:rgba(131,84,55,.15);
+  --glass-action-top:rgba(188,88,32,.94);
+  --glass-action-bottom:rgba(148,57,17,.92);
+}
+body.dark {
+  --glass-neutral:rgba(45,34,31,.82);
+  --glass-button:rgba(61,44,39,.70);
+  --glass-card:rgba(43,32,30,.78);
+  --glass-tint:rgba(38,29,26,.70);
+  --glass-highlight:rgba(255,236,220,.46);
+  --glass-underside:rgba(0,0,0,.42);
+  --glass-action-top:rgba(183,86,38,.96);
+  --glass-action-bottom:rgba(128,49,12,.94);
+}
+body.liquid-live{--optic-fill:var(--glass-card);--optic-card:var(--glass-card);--optic-nav:var(--glass-neutral)}
+body.liquid-live .gh-snack-item,body.dark.liquid-live .gh-snack-item,
+body.liquid-live .gh-card,body.liquid-live .gh-result-card,body.liquid-live .gh-tabs{
+  background:var(--glass-card);border-color:var(--lg-edge);
+}
+body .gh-header:not(.lens-ready){background:var(--glass-neutral);-webkit-backdrop-filter:blur(13px) saturate(135%);backdrop-filter:blur(13px) saturate(135%)}
+.glass-lens-reflection{
+  background:linear-gradient(165deg,rgba(255,255,255,.13),transparent 48%,rgba(255,255,255,.10)),var(--glass-tint);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  box-shadow:inset 0 1.5px 1px var(--glass-highlight),inset 0 -2px 3px var(--glass-underside),inset 2px 0 3px rgba(255,255,255,.34),inset -2px 0 3px rgba(255,255,255,.34);
+}
+body.dark .glass-lens-reflection{background:linear-gradient(160deg,rgba(255,240,225,.12),transparent 50%),var(--glass-tint);box-shadow:inset 0 1.5px 1px var(--glass-highlight),inset 0 -2px 3px var(--glass-underside)}
+/* WebKit optical bands are ordinary composited HTML, not SVG filter URLs. */
+.glass-slice{position:absolute;left:0;right:0;overflow:hidden;pointer-events:none}
+.glass-slice-layer{position:absolute;left:0;transform-origin:50% 50%;pointer-events:none}
+.glass-slice-object{position:absolute!important;box-sizing:border-box!important;margin:0!important;pointer-events:none!important;max-width:none!important}
+.glass-webkit .glass-lens-field{filter:none!important}
+body button,body [role="button"],body .gh-chip,body .allergy-chip,body .gh-logo{
+  --button-tint:var(--glass-button);
+  -webkit-appearance:none;appearance:none;
+  border:1px solid var(--lg-edge);border-radius:999px;
+  background:radial-gradient(ellipse at 32% -9%,rgba(255,255,255,.32),transparent 65%),
+             linear-gradient(159deg,rgba(255,255,255,.11),transparent 54%),var(--button-tint);
+  box-shadow:inset 0 1.5px 1px var(--glass-highlight),inset 0 -2px 3px var(--glass-underside),
+    inset 1px 0 2px rgba(255,255,255,.24),inset -1px 0 2px rgba(255,255,255,.24),0 3px 10px var(--lg-shade);
+  -webkit-backdrop-filter:blur(5px) saturate(145%);backdrop-filter:blur(5px) saturate(145%);
+  -webkit-tap-highlight-color:transparent;touch-action:manipulation;
+  transition:transform .24s cubic-bezier(.2,.85,.2,1.3),box-shadow .2s ease,filter .2s ease,background-color .2s ease;
+}
+body.liquid-live button,body.liquid-live [role="button"],body.liquid-live .gh-chip,body.liquid-live .allergy-chip,body.liquid-live .gh-logo{
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+}
+body .gh-logo{padding:4px 8px;box-shadow:inset 0 1px 1px var(--glass-highlight),0 2px 6px var(--lg-shade)}
+body .gh-snack-name{padding:7px 12px;min-width:0;line-height:1.3;flex:1;text-align:left;--button-tint:rgba(255,255,255,.31)}
+body.dark .gh-snack-name{--button-tint:rgba(72,52,45,.51)}
+body .gh-fav-star{flex-shrink:0;width:40px;height:40px}
+body .gh-auth-switch button{padding:6px 11px;margin-left:4px;color:var(--lg-accent)}
+body .gh-tab-btn.active,body .gh-popover button[aria-pressed=true]{--button-tint:var(--glass-neutral);background:linear-gradient(155deg,rgba(255,255,255,.25),transparent 65%),var(--button-tint);border-color:var(--lg-edge);color:var(--lg-accent)}
+body .gh-btn-main,body .gh-btn-signup,body .gh-btn-submit,body.liquid-live .gh-btn-main,body .gh-header.lens-ready .gh-btn-signup{
+  background:radial-gradient(ellipse at 35% -12%,rgba(255,255,255,.39),transparent 65%),linear-gradient(165deg,var(--glass-action-top),var(--glass-action-bottom));color:#fff;
+}
+body .gh-chip.active,body .allergy-chip.active{background:linear-gradient(165deg,#d65d52,#a92f29);color:white;border-color:rgba(255,255,255,.55)}
+body .gh-header.lens-ready .gh-theme-button,body .gh-header.lens-ready .gh-account-trigger,body .gh-header.lens-ready .gh-search-toggle,body .gh-header.lens-ready #snack-search{
+  background:linear-gradient(160deg,rgba(255,255,255,.21),transparent),var(--glass-button);
+  box-shadow:inset 0 1.5px 1px var(--glass-highlight),inset 0 -2px 3px var(--glass-underside),0 3px 8px var(--lg-shade)
+}
+body.dark .gh-header.lens-ready .gh-theme-button,body.dark .gh-header.lens-ready .gh-account-trigger,body.dark .gh-header.lens-ready .gh-search-toggle,body.dark .gh-header.lens-ready #snack-search{
+  background:var(--glass-button);
+}
+@media(hover:hover) and (pointer:fine){body button:hover,body [role="button"]:hover,body .gh-chip:hover,body .allergy-chip:hover,body .gh-logo:hover{filter:brightness(1.06);transform:translateY(-1px)}}
+body button:active,body [role="button"]:active,body .gh-chip:active,body .allergy-chip:active,body .gh-logo:active{
+  transform:scale(.95, .92);filter:brightness(1.07);box-shadow:inset 0 2px 3px var(--glass-highlight),0 1px 4px var(--lg-shade)
+}
+@media(max-width:650px){body .gh-logo{padding:3px 5px;gap:4px}body .gh-logo img{width:27px;height:27px}body .gh-nav-link{padding:7px 6px}body .gh-nav-inner{gap:4px}body .gh-btn-signup{padding-inline:8px}body .gh-snack-item{gap:8px}}
+@media(max-width:350px){body .gh-logo span{max-width:47px;font-size:12px}body .gh-logo img{width:24px;height:24px}body .gh-nav-inner{gap:2px}}
+@media(prefers-reduced-motion:reduce){body button,body [role="button"],body .gh-chip,body .allergy-chip,body .gh-logo{transition:none!important;transform:none!important}}
+@media(prefers-reduced-transparency:reduce){body button,body [role="button"],body .gh-chip:not(.active),body .allergy-chip:not(.active),body .gh-logo{--button-tint:var(--lg-solid);-webkit-backdrop-filter:none;backdrop-filter:none}}
+/* Mirror surfaces must never establish hundreds of extra backdrop layers. */
+.glass-lens-viewport *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;transition:none!important;animation:none!important}
+.glass-lens-viewport .glass-lens-reflection{-webkit-backdrop-filter:blur(2px)!important;backdrop-filter:blur(2px)!important}

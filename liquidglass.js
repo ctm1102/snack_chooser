@@ -8,7 +8,7 @@
   document.body.prepend(canvas);
   const gl=canvas.getContext("webgl",{alpha:false,preserveDrawingBuffer:true,antialias:false,depth:false,stencil:false,powerPreference:"low-power"});
   if(!gl || !gl.getShaderPrecisionFormat(gl.FRAGMENT_SHADER,gl.HIGH_FLOAT).precision){canvas.remove();return;}
-  const limit=Math.min(24,Math.floor((gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)-10)/2));
+  const limit=Math.min(64,Math.floor((gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS)-10)/2));
   if(limit<4){canvas.remove();return;}
   const vertex="attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}";
   const fragment="precision highp float;\n#define N "+limit+"\n"+[
@@ -43,7 +43,7 @@
     "  vec2 ca=n*s*3.2;vec3 g=scene(rp);g.r=scene(rp+ca).r;g.b=scene(rp-ca).b;",
     "  float up=max(0.,dot(n,normalize(vec2(-.45,-.9))));float down=max(0.,dot(n,normalize(vec2(.4,.9))));",
     "  float rim=exp(-abs(d)*.72);g=mix(g,mix(vec3(1.,.99,.96),vec3(.75,.59,.5),dark),rim*(.23+.5*up));",
-    "  g*=1.-rim*down*.16;c=mix(c,g,1.-smoothstep(-.5,.5,d));break;",
+    "  g*=1.-rim*down*.16;c=mix(c,g,1.-smoothstep(-.5,.5,d));",
     " }gl_FragColor=vec4(clamp(c,0.,1.),1.);",
     "}"
   ].join("\n");
@@ -58,26 +58,27 @@
   const a=gl.getAttribLocation(program,"a");gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,2,gl.FLOAT,false,0,0);
   const u={};["res","pixels","mouse","tm","dark","num","rect[0]","meta[0]"].forEach(k=>u[k]=gl.getUniformLocation(program,k));
   const rects=new Float32Array(limit*4),meta=new Float32Array(limit*2);
-  const selectors=[".gh-modal-box",".gh-popover:not([hidden])",".gh-header",".gh-btn-main",".gh-btn-outline",".gh-result-card",".gh-card",".gh-tabs",".gh-snack-item"];
+  const selectors=["button, [role=button], .gh-chip, .allergy-chip, .gh-logo, #snack-search", ".gh-modal-box,.gh-popover:not([hidden]),.gh-header,.gh-result-card,.gh-card,.gh-tabs,.gh-snack-item"];
   let w=0,h=0,frame=0,last=-100,dirty=true,scan=true,dead=false,els=[],mx=.5,my=.5,sx=.5,sy=.5;
   function invalidate(rebuild=false){dirty=true;scan=scan||rebuild;if(!frame&&!dead&&!document.hidden)frame=requestAnimationFrame(draw);}
   function draw(now){
     frame=0;if(dead||document.hidden)return;
     if(transparency.matches){document.body.classList.remove("liquid-live");return;}
-    if(!dirty&&!motion.matches&&now-last<32){frame=requestAnimationFrame(draw);return;}
+    if(!dirty&&!motion.matches&&now-last<40){frame=requestAnimationFrame(draw);return;}
     last=now;dirty=false;
     const nw=Math.max(1,canvas.clientWidth),nh=Math.max(1,canvas.clientHeight);
-    if(nw!==w||nh!==h){w=nw;h=nh;const ratio=Math.min(devicePixelRatio||1,1.25,Math.sqrt(720000/(w*h)));canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));gl.viewport(0,0,canvas.width,canvas.height);}
-    if(scan){els=selectors.flatMap(s=>Array.from(document.querySelectorAll(s)).filter(el=>!el.closest(".glass-lens-viewport")));scan=false;}
-    let count=0;
+    if(nw!==w||nh!==h){w=nw;h=nh;const ratio=Math.min(devicePixelRatio||1,1,Math.sqrt(520000/(w*h)));canvas.width=Math.max(1,Math.round(w*ratio));canvas.height=Math.max(1,Math.round(h*ratio));gl.viewport(0,0,canvas.width,canvas.height);}
+    if(scan){els=[...new Set(selectors.flatMap(s=>Array.from(document.querySelectorAll(s)).filter(el=>!el.closest(".glass-lens-viewport"))))];scan=false;}
+    let count=0; const visible=[];
     for(const el of els){
       if(count>=limit)break;
       if(!el.isConnected)continue;
       const r=el.getBoundingClientRect();
       if(r.width<2||r.height<2||r.bottom<=0||r.top>=h||r.right<=0||r.left>=w)continue;
       const style=getComputedStyle(el);if(style.visibility==="hidden"||style.display==="none")continue;
-      rects.set([r.left,r.top,r.width,r.height],count*4);meta[count*2]=parseFloat(style.borderTopLeftRadius)||20;count++;
+      visible.push({r,radius:parseFloat(style.borderTopLeftRadius)||14});count++;
     }
+    visible.sort((a,b)=>b.r.width*b.r.height-a.r.width*a.r.height);visible.forEach(({r,radius},i)=>{rects.set([r.left,r.top,r.width,r.height],i*4);meta[i*2]=radius;});
     sx+=(mx-sx)*.09;sy+=(my-sy)*.09;
     gl.uniform2f(u.res,w,h);gl.uniform2f(u.pixels,canvas.width,canvas.height);
     gl.uniform2f(u.mouse,motion.matches ? .5 : sx,motion.matches ? .5 : sy);
@@ -94,3 +95,4 @@
   canvas.addEventListener("webglcontextlost",e=>{e.preventDefault();dead=true;cancelAnimationFrame(frame);document.body.classList.remove("liquid-live");});
   invalidate(true);
 })();
+
