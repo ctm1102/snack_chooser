@@ -321,3 +321,12 @@ body .gh-tab-btn:not(.active),body .gh-snack-name,body .gh-fav-star,body .gh-nav
 }
 body button:active,body [role=button]:active,body .gh-chip:active,body .allergy-chip:active{box-shadow:inset 0 1px 2px var(--rim-depth),inset 0 -1px 1px var(--rim-soft)}
 @media(prefers-reduced-transparency:reduce){.glass-lens-reflection{display:none}}
+
+/* Restore the warm v5.1 background; keep all Quiet Glass materials. */
+:root{--canvas:radial-gradient(ellipse at 10% 5%,#fffdf7 0%,transparent 48%),
+    radial-gradient(ellipse at 92% 15%,#ffc99e 0%,transparent 52%),
+    radial-gradient(ellipse at 15% 80%,#ffe0a6 0%,transparent 52%),
+    radial-gradient(ellipse at 92% 78%,#f7c4be 0%,transparent 48%),#fff0dc}
+body.dark{--canvas:radial-gradient(ellipse at 90% 10%,#6a3e2b 0%,transparent 55%),
+    radial-gradient(ellipse at 10% 75%,#563923 0%,transparent 52%),
+    radial-gradient(ellipse at 95% 84%,#4d2935 0%,transparent 50%),#201916}

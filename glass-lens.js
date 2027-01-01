@@ -111,7 +111,7 @@
     // keeps the mirror opaque if WebGL is disabled.
     const dark=document.body.classList.contains("dark");
     const gradient=ctx.createLinearGradient(-x,-y,innerWidth-x,innerHeight-y);
-    gradient.addColorStop(0,dark?"#232b38":"#eef2f8");gradient.addColorStop(.5,dark?"#29313e":"#edf0f5");gradient.addColorStop(1,dark?"#2b2930":"#f2ede8");
+    gradient.addColorStop(0,dark?"#3f2a26":"#fff8e9");gradient.addColorStop(.5,dark?"#462f29":"#ffdbad");gradient.addColorStop(1,dark?"#3c2535":"#f8c6c0");
     ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
     const scene=document.getElementById("liquid-optics");
     if(scene&&document.body.classList.contains("liquid-live")&&scene.width>0){
